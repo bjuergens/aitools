@@ -23,9 +23,11 @@ Run in parallel, each with the frame:
 
 Then run with the frame and their findings:
 
-- **contra**: why those approaches fail (known bugs, deprecations, lock-in, blind spots).
+- **contra**: risks for each direction (known bugs, deprecations, lock-in, blind spots). Per risk: source, how common, workaround if any. No verdicts.
 
 Each returns: findings with source links and dates, sources it couldn't access and why, what it didn't cover.
+
+Judge yourself: dismiss only for a sourced dealbreaker that applies here; otherwise lower the rating and name the risk.
 
 ## 3. Report
 
