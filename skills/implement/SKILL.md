@@ -1,92 +1,53 @@
 ---
 name: implement
-description: Use when invoked directly, or for any non-trivial code change. Refines requirements, explores the code, then runs an implement → review loop with subagents via a handover folder.
+description: Use when invoked directly, or for any non-trivial code change. Refines requirements, explores the code, then runs an implement → review loop with subagents.
 argument-hint: <what to implement, optional if clear from context>
 ---
 
 # implement
 
-Create a handover folder with `mktemp -d -t aitools.implement.XXXXXX` and note the folder path.
+You coordinate this change. Workers (subagents) explore, implement and review it.
 
-All subagents see nothing but the handover folder and the workdir, so every handover must be self-contained.
+- **Brief.** Use the `handover` skill (`<descr>` = `implement`). If it isn't available, use a `mktemp -d -t aitools.implement.XXXXXX` folder and self-contained brief files. All file names below are in that folder.
+- **Where.** Work in the current checkout. If you are on the main branch and nothing says otherwise (AGENTS.md / CLAUDE.md, project memory, an orchestrator brief), ask the user whether to use a separate branch or worktree.
+- **Escalate.** Every brief says: stop with status `blocked` if the requirements or plan don't hold, a decision is out of scope, or tests keep failing. On `blocked`, ask the user.
 
-## 1. Refine the requirements
+## 1. Requirements
 
-- From this session collect:
-  - the **goal**: what the user wants in the end
-  - the **decisions** made along the way: chosen approaches, rejected alternatives, constraints, non-goals
-- Then look for gaps:
-  - acceptance criteria
-  - scope
-  - choices
-  - contradictions
-- Summarize your findings.
-- Ask the user about unclear points and wait for the answers before continuing.
-- Store the summary of the requirements as `requirement.md` in the handover folder and link that file to the user.
+If an orchestrator brief exists, start from it. Otherwise collect from this session the goal and the decisions made (approaches, rejected alternatives, constraints, non-goals). Look for gaps (acceptance criteria, scope, open choices, contradictions), ask the user and wait. Write `requirement.md` and link it to the user.
 
-## 2. Explore subagents
+## 2. Explore
 
-Launch explore agents. They are read-only and may use only file read/search tools (no shell/CLI). Each gets the path of `requirement.md` and reports file paths with line numbers. Save each result in the handover folder.
+Read-only workers, file read/search tools only. Input: `requirement.md`.
 
-First:
+1. `explore.dataflow`: entry points, call paths, data and control flow: where the affected data is created, transformed and consumed, and which conditions govern it.
+2. `explore.modules` (also gets the dataflow result): affected modules, classes and dependencies, and how they relate.
 
-- **dataflow** → `explore.dataflow.md`: find the entry points, call paths, data flow and control flow relevant to the requirements: where the affected data is created, transformed and consumed, and which branches/conditions govern it.
+## 3. Plan
 
-Then, with `explore.dataflow.md` as additional input:
+Write the implementer brief `implement.md`, referencing `requirement.md` and the explore results:
 
-- **modules** → `explore.modules.md`: find the modules, classes, dependencies and class hierarchies that the requirements affect, and how they depend on each other.
-
-## 3. Build the handover
-
-Write `implement.md` into the handover folder, based on `requirement.md` and the explore results:
-
-- **Goal**: what must be true when done
-- **Plan / architecture notes**: approach, decisions already made, constraints, non-goals
+- **Plan**: approach, decisions, constraints, non-goals
 - **Important files**: paths and why they matter
-- **Tests to run when done**: exact commands and expected results
-- **Project rules**: e.g. from AGENTS.md / CLAUDE.md
-
-Reference `requirement.md`, `explore.dataflow.md` and `explore.modules.md` from `implement.md`. Put other long material in extra files in the same folder and reference it too.
+- **Tests**: exact commands and expected results
 
 ## 4. Implement / review loop
 
-Rounds are numbered `<n>` = 0, 1, 2, … Each round's subagents get the paths of all files in the handover folder. Only their main file is must-read; the others are for reference as needed.
+Rounds `<n>` = 0, 1, 2, …
 
-### 4a. Implement
+**Implement.** Round 0: an implementer worker with `implement.md`. It reads the brief and all it references, implements (noting deviations from the plan and why, and pitfalls), runs the tests and fixes what it broke. Later rounds: continue the same worker if the harness can, otherwise start a new one with all files in the folder. Its input is `implement.<n-1>.review.md`: fix each finding, or skip it and say why; rerun the tests.
 
-Round 0: launch an implementation subagent. Its main file is `implement.md`.
+Result `implement.<n>.result.md`: status, changed files, tests (passed / failed / not run, and why), deviations, pitfalls, and per finding fixed / skipped and why.
 
-> 1. **Read the handover.** Read `implement.md` and every file it references, transitively.
-> 2. **Implement.** Read the important files first. Follow the plan, but deviate if it's wrong or a better way shows up. Note each deviation and why. Also note any pitfalls, bugs or constraints you run into.
-> 3. **Verify.** Run the tests from the handover and fix the failures your change caused.
-> 4. **Report.** End with a final message (also written to `implement.0.result.md` in the handover folder):
->    - **Status**: done / partial / blocked
->    - **Result**: what changed and which files
->    - **Verification**: each test: passed / failed / not run, and why
->    - **Deviations**: plan → what was done → why
->    - **Pitfalls, bugs, constraints, additional notes**
+**Review.** A read-only worker with `implement.<n>.result.md`. It reviews the changes against the requirements: correctness, missed requirements, edge cases, unjustified deviations, consistency with the surrounding code, missing tests. A skipped finding is accepted if the reason is sound; otherwise raise it again one severity higher.
 
-Later rounds: continue the session of the round-0 implementation subagent (don't start a new one). Its main file is `implement.<n-1>.review.md`.
+Result `implement.<n>.review.md`: findings, most severe first, each with severity (blocker / major / minor), file:line, problem and suggested fix; or "no findings".
 
-> 1. **Read** `implement.<n-1>.review.md`.
-> 2. **Fix** each finding. If you think a finding is wrong or not worth fixing, skip it and say why.
-> 3. **Verify.** Run the tests from the handover again.
-> 4. **Report.** End with a final message (also written to `implement.<n>.result.md` in the handover folder): for each finding, fixed / skipped and why, plus files changed, test results, and new pitfalls or notes.
+**Decide.**
+- Done if the review has no findings, or this and the previous review both have no blocker/major.
+- Before rounds 3, 6, …: show the user the open findings and ask how to go on.
+- Otherwise next round.
 
-### 4b. Review
+## 5. Report
 
-Launch a review subagent of the explore type: read-only, file read/search tools only. Save its final message as `implement.<n>.review.md`. Its main file is `implement.<n>.result.md`.
-
-> 1. **Read** the main file, then the changed files it lists. Consult the other handover files as needed (requirements, plan, earlier reviews and results).
-> 2. **Review** the changes against the requirements: correctness, missed requirements, edge cases, unjustified deviations, consistency with the surrounding code, missing tests. For findings skipped earlier: if the reason is obvious, accept it and don't raise them again; if you disagree, raise them again with severity increased by one level (minor → major → blocker).
-> 3. **Report** a list of findings, most severe first. Each one has: severity (blocker / major / minor), file:line, the problem, and a suggested fix. If there are no findings, say so.
-
-### 4c. Decide
-
-- **Done** if the review has no findings at all, or if this review and the previous one both have no blocker/major findings.
-- **Ask the user** for guidance every 3 rounds (before starting round 3, 6, …): show the open findings and what was tried so far.
-- Otherwise start the next round at 4a.
-
-## 5. Relay the result
-
-Give the user a short summary: status, what changed, deviations, test results, number of rounds, open findings, and notable pitfalls. Link the handover folder for the full reports.
+Summarize for the user: status, changes, deviations, tests, rounds, open findings, pitfalls. Link the handover folder.

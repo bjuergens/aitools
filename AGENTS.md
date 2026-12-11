@@ -3,12 +3,6 @@
 This repository is collection of my AI Tools/Guides/Skills/etc. We use it distribute this to whomever wants to use it .
 
 
-# implementation
-
-## handover between agents/skills
-
-create tempfolder with `mktemp -d -t aitools.<descr>.XXXXXX`, where <descr> is like "review". 
-
 
 # Do and Dont
 
