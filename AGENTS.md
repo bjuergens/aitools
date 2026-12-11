@@ -8,4 +8,4 @@ This repository is collection of my AI Tools/Guides/Skills/etc. We use it distri
 
 Do not interact with git. Do not write commits. Do not look at git history. 
 
-If you want to access git, ask user to do it for you. Give them the CLI command you'd like to run.
+Don't interact with git on your own. If there user asks something that does require using git, ask them to confirm git usage for that task.
