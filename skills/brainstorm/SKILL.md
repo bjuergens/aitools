@@ -1,25 +1,29 @@
 ---
 name: brainstorm
-description: Use when invoked directly, or when the user wants options for a goal before committing to one ("brainstorm X", "what are my options for X"). Researches with subagents, then lists directions with a fit verdict and dismissed ideas. Works for code and general topics.
+description: 'Use when invoked directly, or when the user wants options for a goal before committing to one ("brainstorm X", "what are my options for X"). Researches with subagents, then lists directions with a fit verdict and dismissed ideas. Works for code and general topics.'
+argument-hint: <topic or goal>
 ---
 
 # brainstorm
 
-Research a topic with subagents, then list the options. Don't implement anything.
+Research a topic with subagents, then list the options. Don't implement anything or write project files.
 
 ## 1. Frame
 
-Write down the goal, constraints and assumptions in a few lines. If one unknown would change the answer a lot, ask the user (max 2 questions). Otherwise assume and continue.
+Draft the goal, constraints and assumptions in a few lines. If one unknown would change the answer a lot, ask the user (max 2 questions). Otherwise assume and continue.
 
 If the topic is about the code in this repo: first run one read-only subagent that reports the relevant stack, files and current patterns. Pass that to the research agents.
 
 ## 2. Research
 
-Run in parallel, each with the frame, ~10 searches max:
+Run in parallel, each with the frame:
 
 - **prior art**: what others do for this goal (forums, communities, projects, issues, etc).
 - **specs**: the official docs and interfaces that matter.
-- **contra**: why approaches fail (known bugs, deprecations, lock-in).
+
+Then run with the frame and their findings:
+
+- **contra**: why those approaches fail (known bugs, deprecations, lock-in, blind spots).
 
 Each returns: findings with source links and dates, sources it couldn't access and why, what it didn't cover.
 
@@ -37,6 +41,7 @@ Each returns: findings with source links and dates, sources it couldn't access a
 ## Dismissed
 - <name> — <why>
 ## Next step
+<1–2 assumptions to confirm, or which direction to dig into>
 ```
 
-Best fit first, 3–7 directions. If more were found, say how many were left out. Mark claims without a source as `(no source)`.
+Best fit first, 3–7 directions (including `unlikely` if an assumption change would flip it; put dead-ends under Dismissed). If more were found, say how many were left out. Mark claims without a source as `(no source)`.
