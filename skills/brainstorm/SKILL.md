@@ -1,0 +1,42 @@
+---
+name: brainstorm
+description: Use when invoked directly, or when the user wants options for a goal before committing to one ("brainstorm X", "what are my options for X"). Researches with subagents, then lists directions with a fit verdict and dismissed ideas. Works for code and general topics.
+---
+
+# brainstorm
+
+Research a topic with subagents, then list the options. Don't implement anything.
+
+## 1. Frame
+
+Write down the goal, constraints and assumptions in a few lines. If one unknown would change the answer a lot, ask the user (max 2 questions). Otherwise assume and continue.
+
+If the topic is about the code in this repo: first run one read-only subagent that reports the relevant stack, files and current patterns. Pass that to the research agents.
+
+## 2. Research
+
+Run in parallel, each with the frame, ~10 searches max:
+
+- **prior art**: what others do for this goal (forums, communities, projects, issues, etc).
+- **specs**: the official docs and interfaces that matter.
+- **contra**: why approaches fail (known bugs, deprecations, lock-in).
+
+Each returns: findings with source links and dates, sources it couldn't access and why, what it didn't cover.
+
+## 3. Report
+
+```
+## Goal & assumptions
+## Research
+- Found: …
+- Couldn't access: <source> — <reason>
+- Blind spots: …
+## Directions
+### <name> — likely ✅ / maybe ⚠️ / unlikely ❌
+<2–3 lines: what, why it fits or not, tradeoffs>
+## Dismissed
+- <name> — <why>
+## Next step
+```
+
+Best fit first, 3–7 directions. If more were found, say how many were left out. Mark claims without a source as `(no source)`.
