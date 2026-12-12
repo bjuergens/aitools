@@ -4,7 +4,7 @@ This repo collects my AI tools: skills, agent definitions and scripts for Claude
 
 ## Layout
 
-- `skills/<name>/SKILL.md`: one skill per folder. `skills/system/` holds internal helper skills.
+- `skills/<name>/SKILL.md`: one skill per folder.
 - `agents/`, `scripts/`: other shared material.
 - `guides/`: written for humans, not for agents.
 
