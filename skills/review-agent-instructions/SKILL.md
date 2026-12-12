@@ -1,6 +1,6 @@
 ---
 name: review-agent-instructions
-description: 'Use when invoked directly, or when the user wants their agent instructions checked (AGENTS.md / CLAUDE.md / GEMINI.md, rules, skills, memory, REVIEW.md, settings/hooks). Finds contradictions, stale content, bloat and misplaced content with subagents. Reports only; changes nothing.'
+description: 'Use when invoked directly, or when the user wants agent instructions audited (instruction files, rules, skills, memory, REVIEW.md, settings/hooks). Runs parallel subagents to find load traps, contradictions, soft tensions, stale or mixed is/should content, memory/handoff issues, and bloat. Reports only; changes nothing.'
 argument-hint: <path or surface to focus on, optional>
 ---
 
@@ -8,67 +8,43 @@ argument-hint: <path or surface to focus on, optional>
 
 Audit the instructions agents get in this project. Workers (subagents) do the checks. Report findings; don't edit any file.
 
-Less is better: agents follow short files better, and every extra rule costs context. Prefer findings that remove or move content over ones that add it. Suggest new content only for a gap from the list under "Belongs".
+Less is better: agents follow short files better; every extra rule costs context and adds confusion. Prefer removing or moving content over adding it. If the user passes a focus path or surface, still inventory everything (for cross-surface tensions) and scope the other checks to the target.
 
 ## 1. Inventory
 
-List every surface that applies, with path, size (lines) and which harness loads it. Check what exists, don't assume:
+Detect which harnesses this repo uses and adapt. List every applicable surface with path, lines, and which harness loads it — check what exists, don't assume: instruction files (e.g. `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, nested/scoped rules, `@`-imports, global files), skills/commands/subagents (project + global), `REVIEW.md` / review config, project memory, behaviour-affecting settings/hooks, tooling/CI configs (linters, formatters, type checkers, hooks), and observed harness behaviour in this session (don't reconstruct the system prompt).
 
-- **Instruction files**: `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules`, nested ones in subfolders, `@`-imports, `.claude/rules/`, `.agent/rules/`, the harness's global/user files.
-- **Skills, commands, subagents**: `.claude/`, `.opencode/`, `.agents/`, `.agent/` and global skill folders.
-- **Review instructions**: `REVIEW.md` and whatever the harness uses for review.
-- **Memory**: the harness's memory folder for this project (e.g. `~/.claude/projects/<project>/memory/`). It is outside the repo: ask the user before reading it, and don't quote private notes in the report.
-- **Settings and hooks**: `.claude/settings*.json`, `opencode.json`, etc. Only what affects behaviour (permissions, hooks, instruction file settings).
-- **System prompt / harness**: you can't see it reliably. Don't reconstruct it. Note only behaviour you can observe in this session (e.g. "asks before committing").
-
-Note load-order traps: e.g. Claude Code ignores `AGENTS.md` when a `CLAUDE.md` or `CLAUDE.local.md` exists; opencode concatenates without resolving conflicts.
-
-If the harness has a built-in audit (e.g. Claude Code `/doctor prompt-audit`) or a linter for these files is installed, ask the user to run it and paste the result, or run it if you can. Use it as input; don't depend on it.
+- **Outside the repo** (memory, global files/settings): ask before reading; never quote private notes, env vars or secrets.
+- **Load & shadowing traps** (check here, no subagent): shadowed files (e.g. `CLAUDE.md`/`CLAUDE.local.md` hiding `AGENTS.md`, nearest-first concatenation), broken `@`-imports, invalid frontmatter/globs, and total startup lines (root + imports + always-on rules).
+- If a built-in audit (e.g. `/doctor prompt-audit`) or linter exists, run it or ask the user to; use as input, don't depend on it.
 
 ## 2. Checks
 
-Run in parallel, read-only workers. Each gets the inventory and the criteria below.
+Run read-only workers in parallel, each given the inventory, load traps, tooling configs, and Criteria. For cross-surface checks, both sides must apply to the same harness and scope; quote both with `file:line`.
 
-- **surface** (one per large surface, or one for all small ones): against "Belongs" and "Doesn't belong". Also length (root file over ~200 lines is a finding), vague rules ("write clean code"), rules without a reason when the reason isn't obvious, duplicates.
-- **tension**: rules that contradict each other, across all surfaces including observed harness behaviour. A tension is two rules that can't both be followed in the same situation. Different wording, style preferences or one rule being more specific are not tensions. Compare only rules about the same topic. Quote both sides with file:line.
-- **stale**: claims checked against the repo: commands, paths, file names, tech stack, deployment, test setup. Run nothing that changes state; reading and `--help` are fine.
+- **surface** (one per large surface, or one for small ones): checks Criteria and tooling configs; flags bloat (root or startup load over ~200 lines), vague rules, non-obvious rules lacking a reason, and duplicates.
+- **tension**: hard contradictions across surfaces and observed harness behaviour (two rules that can't both be followed in the same situation — not style or specificity).
+- **soft-tension**: cross-scope pulls (global, repo, nested, skills, memory, harness defaults) pushing an agent in opposite directions without strictly contradicting (e.g. "minimal diffs" vs "refactor messy code you touch"); must name a concrete coding scenario.
+- **stale**: verify commands, paths, stack, deployment, and tests against the repo. Prefer reading configs over running commands; never change state or run untrusted scripts.
+- **is-vs-should**: instructions and linked/AI docs blurring *how it is* with *how new code should be written*. Two steps: (1) extract descriptive vs prescriptive claims before reading code and flag mixed passages; (2) verify against the repo for unstated legacy, aspirational fiction, or unmarked coexistence of old and new patterns.
+- **memory-handoff**: checks memory, skills, subagent prompts, handovers, and instructions for one-off corrections/guesses promoted to permanent rules, subagent "telephone game" (summaries instead of raw paths/diffs), implicit human context (dangling references, undefined terms), and anchoring-prone workflows (bundling investigation and fixing without a checkpoint; inspect session logs only if the user agrees).
 
-Each returns findings: severity (blocker / major / minor), file:line, problem, evidence, suggested change (remove / move to <where> / rewrite / add). Plus what it couldn't check.
+Each returns: severity (`blocker`/`major`/`minor`), confidence (`high`/`medium`/`low` that it's a real issue), `file:line`, problem, evidence, suggested change (`remove`/`move`/`rewrite`/`signpost`/`add`), plus what wasn't checked.
 
 ## 3. Judge
 
-Read the findings yourself. Drop a finding if the evidence doesn't hold up or it is a preference. Merge duplicates. Downgrade any finding that only adds content.
+Review findings yourself. Drop weak evidence, preferences, low-confidence guesses, or `soft-tension` findings without a concrete scenario. Merge duplicates. Downgrade add-only findings except 1-line signposts resolving `is-vs-should` or shadowing traps.
 
 ## 4. Report
 
-```
-## Inventory
-<surface — path — lines — loaded by>
-## Findings
-### <severity> — <short title>
-<file:line, problem, evidence, suggested change>
-## Not checked
-<surface or claim — why>
-```
-
-Most severe first. Ask the user which findings to apply. If they want changes made, hand off to `implement` or do small edits on their go.
+Output: **Inventory** (surface, path, lines, loaded by, load traps), **Findings** (most severe first, with confidence, `file:line`, problem, evidence, suggested change), and **Not checked**. Ask which findings to apply, then do small edits directly on their go.
 
 ## Criteria
 
-**Belongs** in a root instruction file:
-
-- 1–2 sentences on what the project does
-- rough tech stack and deployment
-- design principles
-- dos and don'ts
-- tooling, and how to test / validate
-- if the agent may commit: when, and the message format
-- optional: prefix for AI comments / AI docs, how to log, expected blind spots (e.g. no access to deployment logs, files that pollute context)
-
-**Doesn't belong**:
-
-- **Review hints.** They distort the implementer. E.g. "only add an abstraction where it makes sense" → it almost never adds one; "look for where abstractions make sense" → it adds them everywhere. The implementer can't judge this upfront. Move such hints to REVIEW.md / the review step.
-- Anything a linter, formatter, hook or the type checker already enforces.
-- Details only relevant in a specific situation that the agent can work out itself.
-- Details for one subsystem (e.g. backend vs frontend) → nested file in that folder.
-- Copies of docs that exist elsewhere → link them.
+- **Should be in a root file:** 1–2 sentences on project purpose, rough stack/deployment, design principles, dos/don'ts, tooling and test/validation commands, commit rules (if allowed), and optional real blind spots (e.g. no deploy logs, context-polluting files, AI comment prefix, logging).
+- **Should NOT be in a root file (remove or move):**
+  - **Review hints** (distort implementers — e.g. "only add abstractions where sensible" → almost none; "look for abstractions" → everywhere) → move to `REVIEW.md` / review step.
+  - Anything enforced by a linter, formatter, hook or type checker.
+  - Situation-specific details the agent can work out itself.
+  - Subsystem-only details → nested file in that folder.
+  - Copies of existing docs → link them.
