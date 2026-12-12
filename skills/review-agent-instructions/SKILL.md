@@ -15,7 +15,7 @@ Less is better: agents follow short files better; every extra rule costs context
 Detect which harnesses this repo uses and adapt. List every applicable surface with path, lines, and which harness loads it — check what exists, don't assume: instruction files (e.g. `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, nested/scoped rules, `@`-imports, global files), skills/commands/subagents (project + global), `REVIEW.md` / review config, project memory, behaviour-affecting settings/hooks, tooling/CI configs (linters, formatters, type checkers, hooks), and observed harness behaviour in this session (don't reconstruct the system prompt).
 
 - **Outside the repo** (memory, global files/settings): ask before reading; never quote private notes, env vars or secrets.
-- **Load & shadowing traps** (check here, no subagent): shadowed files or precedence traps for the detected harnesses, broken imports, invalid frontmatter/globs, and total startup lines (root + imports + always-on rules).
+- **Load & shadowing traps** (check here, no subagent): shadowed files or precedence traps for the detected harnesses (verify current harness loading rules instead of assuming), broken imports, invalid frontmatter/globs, and total startup lines (root + imports + always-on rules).
 - If the harness has a built-in instruction audit or linter, use it as input without depending on it.
 
 ## 2. Checks
@@ -29,11 +29,15 @@ Run read-only workers in parallel, each given the inventory, load traps, tooling
 - **is-vs-should**: instructions and linked docs blurring *how it is* with *how new code should be written*. Two steps: (1) extract descriptive vs prescriptive claims before reading code and flag mixed passages; (2) verify against the repo for unstated legacy, aspirational fiction, or unmarked coexistence of old and new patterns.
 - **memory-handoff**: checks memory, skills, subagent prompts, handovers, and instructions for one-off corrections/guesses promoted to permanent rules, subagent "telephone game" (summaries instead of raw paths/diffs), implicit human context (dangling references, undefined terms), and anchoring-prone workflows (bundling investigation and fixing without a checkpoint; inspect session logs only if the user agrees).
 
-Each returns: severity (`blocker`/`major`/`minor`), confidence (`high`/`medium`/`low` that it's a real issue), `file:line`, problem, evidence, suggested change (`remove`/`move`/`rewrite`/`signpost`/`add`), plus what wasn't checked.
+Each returns: severity (`blocker` = breaks execution or silently drops critical rules; `major` = causes wrong behaviour in a routine task; `minor` = wording drift, non-breaking inconsistency, or edge case), confidence (`high`/`medium`/`low` that it's a real issue), `file:line`, problem, evidence, suggested change (`remove`/`move`/`rewrite`/`signpost`/`add`), plus what wasn't checked. Returning "no findings" is expected on clean files — don't pad.
+
+Then run one read-only worker with the inventory, load traps, and all check findings:
+
+- **contra**: try to disprove or downgrade each finding (including load traps). Re-read the surrounding file context to check whether the file already handles the case, whether a capable agent would actually fail in a normal task, whether any harness claim is unverified or stale, and whether the suggested fix adds more bloat than value. Return per finding: `drop` / `downgrade` (to which severity) / `keep`, with counter-evidence.
 
 ## 3. Judge
 
-Review findings yourself. Drop weak evidence, preferences, low-confidence guesses, or `soft-tension` findings without a concrete scenario. Merge duplicates. Downgrade add-only findings except 1-line signposts resolving `is-vs-should` or shadowing traps.
+Weigh findings against `contra`. Drop weak evidence, preferences, low-confidence guesses, `soft-tension` findings without a concrete scenario, or findings where `contra` shows the file already handles it or a normal agent wouldn't fail. Verify any harness-behaviour claim `contra` flags as unverified, or drop it. Merge duplicates. Downgrade add-only findings except 1-line signposts resolving `is-vs-should` or shadowing traps.
 
 ## 4. Report
 

@@ -20,11 +20,15 @@ Always run all 3 read-only workers in parallel with the Scout map (and any focus
 - **pattern-drift**: half-finished migrations / two-pattern areas without a canonical marker; code comments or READMEs mixing *how it is* with *how new code should be written*; misleading file, module or symbol names; unexplained workarounds or magic constants (Chesterton's fence) an agent would "clean up" and break.
 - **tests-and-specs**: tests, docs or comments encoding non-existent requirements; over-mocked or implementation-coupled tests forcing agents to preserve bugs; flaky or fake-green checks (commands exiting 0 on skipped suites, linters/typecheckers silently excluding folders).
 
-Each returns: severity (`blocker`/`major`/`minor`), confidence (`high`/`medium`/`low` that it's a real issue), `file:line`, confusion mechanism, evidence, suggested fix (**clean up** vs **signpost** — e.g. a 1-line note in the repo's instruction file or inline "why" comment), plus what wasn't checked.
+Each returns: severity (`blocker` = reliably sends agents down the wrong path or gives false green checks; `major` = causes wrong edits in a routine task; `minor` = low-impact clutter or edge case), confidence (`high`/`medium`/`low` that it's a real issue), `file:line`, confusion mechanism, evidence, suggested fix (**clean up** vs **signpost** — e.g. a 1-line note in the repo's instruction file or inline "why" comment), plus what wasn't checked. Returning "no findings" is expected on clean areas — don't pad.
+
+Then run one read-only worker with the Scout map and all check findings:
+
+- **contra**: try to disprove or downgrade each finding. Re-read the surrounding code, docs, and configs to check whether the confusion mechanism is actually plausible for a capable agent, whether ignore rules, docs, or comments already clarify it, and whether the finding is just a clean-code nitpick or adds more noise than value. Return per finding: `drop` / `downgrade` (to which severity) / `keep`, with counter-evidence.
 
 ## 3. Judge
 
-Review findings yourself. Drop clean-code nitpicks lacking a concrete confusion mechanism, weak evidence, or low-confidence guesses. Merge duplicates. Pick **clean up** (dead docs, unignored build output) vs **signpost** (e.g. active migrations) per finding.
+Weigh findings against `contra`. Drop clean-code nitpicks lacking a concrete confusion mechanism, weak evidence, low-confidence guesses, or findings where `contra` shows the repo already clarifies it or a normal agent wouldn't be misled. Merge duplicates. Pick **clean up** (dead docs, unignored build output) vs **signpost** (e.g. active migrations) per finding.
 
 ## 4. Report
 
