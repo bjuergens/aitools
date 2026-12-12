@@ -7,6 +7,7 @@ This repo collects my AI tools: skills, agent definitions and scripts for Claude
 - `skills/<name>/SKILL.md`: one skill per folder.
 - `agents/`, `scripts/`: other shared material.
 - `guides/`: written for humans, not for agents.
+- `REVIEW.md`: read when reviewing, and only then. Do not read when implementing, as it will pollute implementers' context.
 
 ## Writing skills
 
