@@ -15,8 +15,8 @@ Less is better: agents follow short files better; every extra rule costs context
 Detect which harnesses this repo uses and adapt. List every applicable surface with path, lines, and which harness loads it — check what exists, don't assume: instruction files (e.g. `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, nested/scoped rules, `@`-imports, global files), skills/commands/subagents (project + global), `REVIEW.md` / review config, project memory, behaviour-affecting settings/hooks, tooling/CI configs (linters, formatters, type checkers, hooks), and observed harness behaviour in this session (don't reconstruct the system prompt).
 
 - **Outside the repo** (memory, global files/settings): ask before reading; never quote private notes, env vars or secrets.
-- **Load & shadowing traps** (check here, no subagent): shadowed files (e.g. `CLAUDE.md`/`CLAUDE.local.md` hiding `AGENTS.md`, nearest-first concatenation), broken `@`-imports, invalid frontmatter/globs, and total startup lines (root + imports + always-on rules).
-- If a built-in audit (e.g. `/doctor prompt-audit`) or linter exists, run it or ask the user to; use as input, don't depend on it.
+- **Load & shadowing traps** (check here, no subagent): shadowed files or precedence traps for the detected harnesses, broken imports, invalid frontmatter/globs, and total startup lines (root + imports + always-on rules).
+- If the harness has a built-in instruction audit or linter, use it as input without depending on it.
 
 ## 2. Checks
 
@@ -26,7 +26,7 @@ Run read-only workers in parallel, each given the inventory, load traps, tooling
 - **tension**: hard contradictions across surfaces and observed harness behaviour (two rules that can't both be followed in the same situation — not style or specificity).
 - **soft-tension**: cross-scope pulls (global, repo, nested, skills, memory, harness defaults) pushing an agent in opposite directions without strictly contradicting (e.g. "minimal diffs" vs "refactor messy code you touch"); must name a concrete coding scenario.
 - **stale**: verify commands, paths, stack, deployment, and tests against the repo. Prefer reading configs over running commands; never change state or run untrusted scripts.
-- **is-vs-should**: instructions and linked/AI docs blurring *how it is* with *how new code should be written*. Two steps: (1) extract descriptive vs prescriptive claims before reading code and flag mixed passages; (2) verify against the repo for unstated legacy, aspirational fiction, or unmarked coexistence of old and new patterns.
+- **is-vs-should**: instructions and linked docs blurring *how it is* with *how new code should be written*. Two steps: (1) extract descriptive vs prescriptive claims before reading code and flag mixed passages; (2) verify against the repo for unstated legacy, aspirational fiction, or unmarked coexistence of old and new patterns.
 - **memory-handoff**: checks memory, skills, subagent prompts, handovers, and instructions for one-off corrections/guesses promoted to permanent rules, subagent "telephone game" (summaries instead of raw paths/diffs), implicit human context (dangling references, undefined terms), and anchoring-prone workflows (bundling investigation and fixing without a checkpoint; inspect session logs only if the user agrees).
 
 Each returns: severity (`blocker`/`major`/`minor`), confidence (`high`/`medium`/`low` that it's a real issue), `file:line`, problem, evidence, suggested change (`remove`/`move`/`rewrite`/`signpost`/`add`), plus what wasn't checked.
@@ -43,7 +43,7 @@ Output: **Inventory** (surface, path, lines, loaded by, load traps), **Findings*
 
 - **Should be in a root file:** 1–2 sentences on project purpose, rough stack/deployment, design principles, dos/don'ts, tooling and test/validation commands, commit rules (if allowed), and optional real blind spots (e.g. no deploy logs, context-polluting files, AI comment prefix, logging).
 - **Should NOT be in a root file (remove or move):**
-  - **Review hints** (distort implementers — e.g. "only add abstractions where sensible" → almost none; "look for abstractions" → everywhere) → move to `REVIEW.md` / review step.
+  - **Review hints** (distort implementers — e.g. "only add abstractions where sensible" → almost none; "look for abstractions" → everywhere) → move to a review-only file / review step.
   - Anything enforced by a linter, formatter, hook or type checker.
   - Situation-specific details the agent can work out itself.
   - Subsystem-only details → nested file in that folder.

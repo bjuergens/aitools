@@ -16,7 +16,7 @@ Run one read-only worker to map the repo first so the checks start from real hot
 
 Always run all 3 read-only workers in parallel with the Scout map (and any focus path). Only flag issues with a concrete agent-confusion mechanism (where an agent would make the wrong call) — no clean-code nitpicks:
 
-- **repo-hygiene**: unignored generated/compiled/vendored files in search paths; zombie scratch, WIP, or old handover files; stale or unverified AI-written docs; large commented-out blocks and stale `TODO`/`FIXME`/`HACK` clusters.
+- **repo-hygiene**: unignored generated/compiled/vendored files in search paths; zombie scratch, WIP, or old handover files; stale, verbose, or unverified docs; large commented-out blocks and stale `TODO`/`FIXME`/`HACK` clusters.
 - **pattern-drift**: half-finished migrations / two-pattern areas without a canonical marker; code comments or READMEs mixing *how it is* with *how new code should be written*; misleading file, module or symbol names; unexplained workarounds or magic constants (Chesterton's fence) an agent would "clean up" and break.
 - **tests-and-specs**: tests, docs or comments encoding non-existent requirements; over-mocked or implementation-coupled tests forcing agents to preserve bugs; flaky or fake-green checks (commands exiting 0 on skipped suites, linters/typecheckers silently excluding folders).
 
