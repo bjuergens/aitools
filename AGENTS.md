@@ -1,11 +1,22 @@
-# Global instructions
+# aitools
 
-This repository is collection of my AI Tools/Guides/Skills/etc. We use it distribute this to whomever wants to use it .
+This repo collects my AI tools: skills, agent definitions and scripts for Claude Code, opencode and Antigravity. It's public, and people install the skills with `npx skills add bjuergens/aitools` (see README.md).
 
+## Layout
 
+- `skills/<name>/SKILL.md`: one skill per folder. `skills/system/` holds internal helper skills.
+- `agents/`, `scripts/`: other shared material.
+- `guides/`: written for humans, not for agents.
 
-# Do and Dont
+## Writing skills
 
-Do not interact with git. Do not write commits. Do not look at git history. 
+- Write in English. Keep it short and plain: agents follow short files better.
+- Skills must work in every harness. Don't depend on tools or features that only one of them has.
 
-Don't interact with git on your own. If there user asks something that does require using git, ask them to confirm git usage for that task.
+## Validation
+
+There are no tests or linters. After a change, re-read the skill and check that the frontmatter, the steps and any references to other skills still agree.
+
+## Git
+
+Don't use git (no commits, no history, no diffs) unless I ask. If a task needs git, ask me to confirm first.
