@@ -14,7 +14,19 @@ You coordinate this change. Workers (subagents) explore, implement and review it
 
 ## 1. Requirements
 
-If an orchestrator brief exists, start from it. Otherwise collect from this session the goal and the decisions made (approaches, rejected alternatives, constraints, non-goals). Look for gaps (acceptance criteria, scope, open choices, contradictions), ask the user and wait. Write `requirement.md` and link it to the user.
+If an orchestrator brief exists, start from it. Otherwise collect from this session the goal and the decisions made (approaches, rejected alternatives, constraints, non-goals). Draft `requirement.md`.
+
+**Challenge.** Skip if an orchestrator brief exists or the change is trivial. Otherwise a read-only worker gets only `requirement.md` (not this session) and attacks it, checking claims against the repo:
+
+- **Scope creep**: anything beyond what the goal needs; a smaller change that reaches the same goal.
+- Ambiguities: two reasonable readings that lead to different code.
+- Missing acceptance criteria; edge cases without defined behaviour.
+- Assumptions about the code that don't hold; contradictions with existing behaviour or conventions.
+- Non-goals that are really goals.
+
+Result `requirement.critique.md`: at most 5 findings, each with what would change in the implementation, and tagged `user decision` or `coordinator`. Drop findings that change nothing. Plus a short **Implications** list, grounded in the code: what the requirements mean in practice that the user may not see from the text (behaviour that changes or goes away, affected callers and public interfaces, data/config changes, new dependencies, rough size).
+
+Resolve `coordinator` findings yourself. Add the important implications to `requirement.md` under "This means". Ask the user about the rest and any other gaps you see, and wait. Finalize `requirement.md` and link it to the user.
 
 ## 2. Explore
 
@@ -39,7 +51,7 @@ Rounds `<n>` = 0, 1, 2, …
 
 Result `implement.<n>.result.md`: status, changed files, tests (passed / failed / not run, and why), deviations, pitfalls, and per finding fixed / skipped and why.
 
-**Review.** A read-only worker with `implement.<n>.result.md`. It reviews the changes against the requirements: correctness, missed requirements, edge cases, unjustified deviations, consistency with the surrounding code, missing tests. A skipped finding is accepted if the reason is sound; otherwise raise it again one severity higher.
+**Review.** A read-only worker with `implement.<n>.result.md`. It reviews the changes against the requirements: correctness, missed requirements, scope creep (changes the requirements don't ask for), added complexity the requirements didn't make obvious (new abstractions, layers, config, dependencies, special cases; flag it even if needed, so the user sees it), edge cases, unjustified deviations, consistency with the surrounding code, missing tests. A skipped finding is accepted if the reason is sound; otherwise raise it again one severity higher.
 
 Result `implement.<n>.review.md`: findings, most severe first, each with severity (blocker / major / minor), file:line, problem and suggested fix; or "no findings".
 
@@ -50,4 +62,4 @@ Result `implement.<n>.review.md`: findings, most severe first, each with severit
 
 ## 5. Report
 
-Summarize for the user: status, changes, deviations, tests, rounds, open findings, pitfalls. Link the handover folder.
+Summarize for the user: status, changes, deviations, tests, rounds, open findings, added complexity the reviewer flagged, pitfalls. Link the handover folder.
