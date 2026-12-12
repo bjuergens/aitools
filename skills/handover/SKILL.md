@@ -1,6 +1,6 @@
 ---
 name: handover
-description: Use when handing work to a subagent or sub-session, if the harness's own handover isn't enough (e.g. long results, chaining, cross-harness). Needs a folder that the main session and all workers can read and write.
+description: Use when handing work to a subagent or sub-session, if the harness's own handover isn't enough (e.g. long results, chaining, cross-harness). Needs a folder that the main session and all workers can read (and write results to).
 user-invocable: false
 ---
 
@@ -21,7 +21,7 @@ Write the brief as a file in the folder (e.g. `<role>.md`, or `<role>.<n>.md` fo
 
 - **Goal**: what must be true when done
 - **Scope**: what to touch, what not to
-- **Where to work**: branch/worktree, or "read-only"
+- **Where to work**: branch/worktree, or "read-only" (applies to the workdir, not the handover result file)
 - **Rules**: project rules (AGENTS.md / CLAUDE.md) and any rules the user set for this work
 - **Inputs**: paths of the other files in the folder to read; mark which are must-read
 - **Stop and escalate**: when to stop early and report back (e.g. unclear goal, out-of-scope decision, repeated failures), and to whom.
@@ -31,7 +31,7 @@ Put long material into extra files in the folder and reference them, instead of 
 
 ## Result
 
-Ask every worker to write its result file and end with the same content as its final message:
+Ask every worker to write its result file and end with the same content as its final message. If a read-only worker has no file-write tool, have it return the result as its final message and save it to the result file yourself:
 
 - **Status**: done / partial / blocked
 - **Result**: what was found or changed, with file paths (and line numbers)

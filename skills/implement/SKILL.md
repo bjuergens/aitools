@@ -8,7 +8,7 @@ argument-hint: <what to implement, optional if clear from context>
 
 You coordinate this change. Workers (subagents) explore, implement and review it.
 
-- **Brief.** Use the `handover` skill (`<descr>` = `implement`). If it isn't available, use a `mktemp -d -t aitools.implement.XXXXXX` folder and self-contained brief files. All file names below are in that folder.
+- **Brief.** Use the `handover` skill (`<descr>` = `implement`). If it isn't available, use a `mktemp -d -t aitools.implement.XXXXXX` folder and self-contained brief files. All file names below are in that folder. "Read-only" below applies to the repo, not the handover result file (if a worker has no write tool, save its final message to the result file yourself).
 - **Where.** Work in the current checkout. If you are on the main branch and nothing says otherwise (AGENTS.md / CLAUDE.md, project memory, an orchestrator brief), ask the user whether to use a separate branch or worktree.
 - **Escalate.** Every brief says: stop with status `blocked` if the requirements or plan don't hold, a decision is out of scope, or tests keep failing. On `blocked`, ask the user.
 
@@ -18,7 +18,7 @@ If an orchestrator brief exists, start from it. Otherwise collect from this sess
 
 ## 2. Explore
 
-Read-only workers, file read/search tools only. Input: `requirement.md`.
+Read-only workers (read/search the repo only, no shell). Input: `requirement.md`.
 
 1. `explore.dataflow`: entry points, call paths, data and control flow: where the affected data is created, transformed and consumed, and which conditions govern it.
 2. `explore.modules` (also gets the dataflow result): affected modules, classes and dependencies, and how they relate.

@@ -42,7 +42,7 @@ Keep the root file short (aim for well under 100 lines, and keep total startup l
 - any imports or scoped rule globs resolve cleanly
 
 Leave out:
-- review hints (distort implementers → put in a review-only file)
+- review hints (distort implementers → put in a review-only file like `REVIEW.md`, with only a 1-line signpost in the root file to read it when reviewing and not when implementing)
 - anything a linter, formatter, hook, or type checker enforces
 - situation-specific details the agent can work out itself
 - subsystem-only details (→ nested file) and copies of existing docs (→ link them)
@@ -52,7 +52,7 @@ Show the draft and wait for the user's go before writing; apply requested edits.
 ## 5. Optional extras
 
 Offer, don't push:
-- **Review instructions** (e.g. `REVIEW.md`): review-only guidance (what reviewers should check, accepted trade-offs), if they do agent reviews.
+- **Review instructions** (e.g. `REVIEW.md`): review-only guidance (what reviewers should check, accepted trade-offs), if they do agent reviews — plus a 1-line signpost in the root instruction file (e.g. `AGENTS.md`) to read it only when reviewing, not when implementing.
 - **Deterministic guardrails**: hooks, permission rules, or ignore files for hard "don'ts" or context-polluting/generated dirs instead of prose.
 - **Nested instruction files** for subsystems, or a concise **project skill** for a recurring workflow (deploy, release, migration — keep inputs and checkpoints explicit).
 - **aitools skills**: `DO_NOT_TRACK=1 npx skills add bjuergens/aitools`.

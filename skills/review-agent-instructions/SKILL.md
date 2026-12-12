@@ -37,7 +37,7 @@ Then run one read-only worker with the inventory, load traps, and all check find
 
 ## 3. Judge
 
-Weigh findings against `contra`. Drop weak evidence, preferences, low-confidence guesses, `soft-tension` findings without a concrete scenario, or findings where `contra` shows the file already handles it or a normal agent wouldn't fail. Verify any harness-behaviour claim `contra` flags as unverified, or drop it. Merge duplicates. Downgrade add-only findings except 1-line signposts resolving `is-vs-should` or shadowing traps.
+Weigh findings against `contra`. Drop weak evidence, preferences, low-confidence guesses, `soft-tension` findings without a concrete scenario, or findings where `contra` shows the file already handles it or a normal agent wouldn't fail. Verify any harness-behaviour claim `contra` flags as unverified, or drop it. Merge duplicates. Downgrade add-only findings except 1-line signposts (resolving `is-vs-should`, shadowing traps, or pointing to a review-only file like `REVIEW.md`).
 
 ## 4. Report
 
@@ -45,9 +45,9 @@ Output: **Inventory** (surface, path, lines, loaded by, load traps), **Findings*
 
 ## Criteria
 
-- **Should be in a root file:** 1–2 sentences on project purpose, rough stack/deployment, design principles, dos/don'ts, tooling and test/validation commands, commit rules (if allowed), and optional real blind spots (e.g. no deploy logs, context-polluting files, AI comment prefix, logging).
+- **Should be in a root file:** 1–2 sentences on project purpose, rough stack/deployment, design principles, dos/don'ts, tooling and test/validation commands, commit rules (if allowed), optional real blind spots (e.g. no deploy logs, context-polluting files, AI comment prefix, logging), and — if a review-only file like `REVIEW.md` exists — a 1-line signpost to read it only when reviewing, not when implementing.
 - **Should NOT be in a root file (remove or move):**
-  - **Review hints** (distort implementers — e.g. "only add abstractions where sensible" → almost none; "look for abstractions" → everywhere) → move to a review-only file / review step.
+  - **Review hints** (distort implementers — e.g. "only add abstractions where sensible" → almost none; "look for abstractions" → everywhere) → move to a review-only file (e.g. `REVIEW.md`) with a 1-line "read when reviewing only, not when implementing" signpost in the root file.
   - Anything enforced by a linter, formatter, hook or type checker.
   - Situation-specific details the agent can work out itself.
   - Subsystem-only details → nested file in that folder.
