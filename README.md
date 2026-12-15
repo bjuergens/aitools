@@ -23,3 +23,9 @@ DO_NOT_TRACK=1 npx skills add bjuergens/aitools --skill '*' -g -a claude-code
 ```
 
 Update with `DO_NOT_TRACK=1 npx skills update`.
+
+Or ask your agent (e.g. Antigravity):
+
+```text
+List the skills in https://github.com/bjuergens/aitools, briefly explain each, and ask me which ones to install for my user.
+```
