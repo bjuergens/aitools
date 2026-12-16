@@ -1,0 +1,20 @@
+{
+  "name": "aitools",
+  "description": "Harness-agnostic AI skills split into general (chat) and code bundles.",
+  "owner": {
+    "name": "bjuergens",
+    "url": "https://github.com/bjuergens"
+  },
+  "plugins": [
+    {
+      "name": "general",
+      "source": "./plugins/general",
+      "description": "General-purpose skills for brainstorming and evaluating work (brainstorm, judge)."
+    },
+    {
+      "name": "code",
+      "source": "./plugins/code",
+      "description": "Coding-agent skills for implementing, orchestrating, auditing, and onboarding projects."
+    }
+  ]
+}

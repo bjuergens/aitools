@@ -1,8 +1,27 @@
 # aitools
 
-Harness-agnostic tool for coding with AI agents.
+Harness-agnostic skills for AI chat and coding agents:
+
+- **`general`** (`plugins/general`): general-purpose skills (`brainstorm`, `judge`)
+- **`code`** (`plugins/code`): coding-agent skills (`implement`, `orchestrate`, `handover`, `setup`, `review-agent-instructions`, `review-repo-confusion`)
 
 ## Install
+
+### Claude Desktop / claude.ai
+
+1. Open **Customize → Plugins → Add → Add marketplace**.
+2. Enter `bjuergens/aitools` and click **Sync**.
+3. Install **`general`** (for chat) and optionally **`code`**.
+
+### Claude Code (plugin marketplace)
+
+```text
+/plugin marketplace add bjuergens/aitools
+/plugin install code@aitools
+/plugin install general@aitools
+```
+
+### `npx skills` (Antigravity, opencode, Claude Code, Codex, etc.)
 
 All skills:
 
@@ -22,10 +41,10 @@ Globally for Claude Code:
 DO_NOT_TRACK=1 npx skills add bjuergens/aitools --skill '*' -g -a claude-code
 ```
 
-Update with `DO_NOT_TRACK=1 npx skills update`.
+Update with `DO_NOT_TRACK=1 npx skills@latest update`.
 
-Or ask your agent (e.g. Antigravity):
+### Or ask your agent (e.g. Antigravity)
 
 ```text
-List the skills in https://github.com/bjuergens/aitools, briefly explain each, and ask me which ones to install for my user.
+List the skills in https://github.com/bjuergens/aitools, briefly explain each, and suggest options how to install them into this environment
 ```

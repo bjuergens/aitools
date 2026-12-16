@@ -1,0 +1,10 @@
+{
+  "name": "general",
+  "description": "General-purpose skills for brainstorming and evaluating work (brainstorm, judge).",
+  "author": {
+    "name": "bjuergens",
+    "url": "https://github.com/bjuergens"
+  },
+  "repository": "https://github.com/bjuergens/aitools",
+  "license": "AGPL-3.0-or-later"
+}

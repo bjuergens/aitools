@@ -1,7 +1,6 @@
 ---
 name: handover
 description: Use when handing work to a subagent or sub-session, if the harness's own handover isn't enough (e.g. long results, chaining, cross-harness). Needs a folder that the main session and all workers can read (and write results to).
-user-invocable: false
 ---
 
 # handover
