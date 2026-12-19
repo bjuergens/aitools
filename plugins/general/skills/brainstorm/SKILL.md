@@ -12,14 +12,13 @@ Research a topic with subagents, then list the options. Don't implement anything
 
 Draft the goal, constraints and assumptions in a few lines. If one unknown would change the answer a lot, ask the user (max 2 questions). Otherwise assume and continue.
 
-If the topic is about the code in this repo: first run one read-only subagent that reports the relevant stack, files and current patterns. Pass that to the research agents.
-
 ## 2. Research
 
 Run in parallel, each with the frame:
 
 - **prior art**: what others do for this goal (forums, communities, projects, issues, etc).
 - **specs**: the official docs and interfaces that matter.
+- **local** *(optional, read-only)*: if relevant local context exists here, what we already have, tried, or decided (repo code/patterns, local files, memory, connected tools).
 
 Then run with the frame and their findings:
 
