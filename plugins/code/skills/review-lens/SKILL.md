@@ -6,7 +6,7 @@ argument-hint: <lens[, lens...]> <scope>
 
 # review-lens
 
-Run one or more review lenses in parallel on a code scope, then merge and normalize the findings. Report only; don't edit repo files.
+Run one or more review lenses in parallel on a code scope, challenge the findings with a contra pass, then report. Report only; don't edit repo files.
 
 ## 1. Input
 
@@ -29,6 +29,10 @@ Require at least one lens and an explicit scope (no defaults). If either is miss
 - Flag signals worth checking — you lack full context and aren't making the final call. Separate what you observe from any suggestion, and treat suggestions as tentative (e.g. a proposed fix, or escalating); leave blank if there's no obvious fix or multiple directions.
 - Per finding: severity (`blocker` / `major` / `minor`), confidence (`high` / `medium` / `low`), `file:line`, lens/category, observation + evidence quote, and optional tentative suggestion. Note what wasn't checked. Returning "no findings" is expected on clean code — don't pad.
 
-## 3. Report
+## 3. Contra
 
-Deduplicate and merge findings across lenses. Don't rubberstamp worker severities (workers tend to force a spread regardless of actual impact): spot-check cited locations — especially blockers and majors — and normalize severities across the merged list. Output **Findings** (most severe first, with `pre-existing` grouped separately) and **Not checked**.
+Run one fresh read-only `contra` worker (same no-git / no-edit rules) with the verbatim worker findings, the scope, and the diff path if there is one (no orchestrator summary or opinion). Its job is evidence-gathering, not winning a debate: check each finding against surrounding code, docs, and configs for concrete counter-evidence (e.g. already handled or clarified, cited evidence doesn't hold, or low real impact). Cite exact `file:line` and quotes, don't speculate on unstated intent, note what wasn't checked, and state whether the counter-evidence weakens or refutes the finding (no final verdict).
+
+## 4. Report
+
+Deduplicate and merge findings across lenses, verify contested claims against the raw files, and discount unsupported rhetoric from either side. Don't rubberstamp worker severities: spot-check cited locations — especially blockers, majors, and contested calls — and normalize severities across the merged list. For any finding downgraded or dropped based on `contra`, list both the original severity and the adjusted severity (or `dropped`) along with the reasoning. Output **Findings** (most severe first, with `pre-existing` and `dropped` grouped separately) and **Not checked**.

@@ -3,7 +3,7 @@
 Harness-agnostic skills for AI chat and coding agents:
 
 - **`general`** (`plugins/general`): general-purpose skills (`brainstorm`, `judge`)
-- **`code`** (`plugins/code`): coding-agent skills (`orchestrate`, `handover`, `setup`, `review-lens`, `review-agent-instructions`, `review-repo-confusion`)
+- **`code`** (`plugins/code`): coding-agent skills (`orchestrate`, `handover`, `setup`, `review-lens`, `review-agent-instructions`)
 
 ## Install
 
