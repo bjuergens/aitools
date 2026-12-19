@@ -1,6 +1,6 @@
 # Lens: Repo confusion
 
-Artifacts and patterns in the codebase (code, docs, tests, build files — not agent instruction files) that mislead coding agents. Only flag issues with a concrete agent-confusion mechanism — no clean-code nitpicks. For each finding, name the confusion mechanism and whether the tentative fix is a cleanup or a signpost.
+Artifacts and patterns in the codebase (code, docs, tests, build files — not agent instruction files) that mislead coding agents. Only flag issues with a concrete agent-confusion mechanism — no clean-code nitpicks. For each finding, name the confusion mechanism.
 
 ## Repo hygiene
 
