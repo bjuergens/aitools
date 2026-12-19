@@ -1,0 +1,1 @@
+- Lightweight `judge` pattern: research workers surface options, `critic` challenges them, and the main session judges (keep aligned with `plugins/general/skills/judge/SKILL.md`).

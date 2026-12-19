@@ -29,6 +29,10 @@ This repo collects my AI tools: skills and guides for Claude Desktop, Claude Cod
 
 There are no tests or linters. After a change, re-read the skill and check that the frontmatter, the steps, any references to other skills, any matching note under `notes/`, and the plugin manifests still agree.
 
+## Working style
+
+- A question is not a call to action: research and answer instead of editing until I ask.
+
 ## Git
 
-Don't use git (no commits, no history, no diffs) unless I ask. If a task needs git, ask me to confirm first.
+Don't use git (no commits, pushes, history, or diffs) unless I ask — leave edits uncommitted in the checkout for review, and commit only when I say so. If a task needs git, ask me to confirm first.
