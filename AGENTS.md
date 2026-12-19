@@ -6,6 +6,7 @@ This repo collects my AI tools: skills and guides for Claude Desktop, Claude Cod
 
 - `.claude-plugin/marketplace.json`: plugin marketplace exposing `general` and `code`. Omit `version` in manifests so git installs track commits automatically.
 - `plugins/<bundle>/skills/<name>/SKILL.md`: one skill per folder under `plugins/general` (general/chat) or `plugins/code` (coding agents), each bundle with its own `.claude-plugin/plugin.json`. Helper scripts live under `scripts/` and reference docs under `references/` inside the skill folder.
+- `notes/<bundle>/skills/<name>.md`: optional maintainer notes mirroring `plugins/<bundle>/skills/<name>/SKILL.md` (not named `SKILL.md`, so skill installers ignore them).
 - `guides/<YYYY-MM-DD>_<subject>[.wip].guide.md`: written for humans, not for agents (kebab-case subject).
 - `REVIEW.md`: read when reviewing, and only then. Do not read when implementing, as it will pollute implementers' context.
 
@@ -17,9 +18,16 @@ This repo collects my AI tools: skills and guides for Claude Desktop, Claude Cod
 - We don't aim to support legacy harnesses; target compatibility with current harness versions.
 - Helper scripts target modern Linux (e.g. Ubuntu 26.04 LTS, CachyOS, AlmaLinux 10); macOS/Windows support isn't a goal.
 
+## Skill notes
+
+- Read the matching file under `notes/` (if it exists) before editing or reviewing a skill.
+- Keep notes lean (rationale for non-obvious phrasing, cross-skill consistency). Reference whole skills, not specific lines or sections.
+- Run new or changed notes by me before writing them to `notes/`.
+- Review notes like code comments: flag stale, redundant, or bloated notes.
+
 ## Validation
 
-There are no tests or linters. After a change, re-read the skill and check that the frontmatter, the steps, any references to other skills, and the plugin manifests still agree.
+There are no tests or linters. After a change, re-read the skill and check that the frontmatter, the steps, any references to other skills, any matching note under `notes/`, and the plugin manifests still agree.
 
 ## Git
 

@@ -1,0 +1,1 @@
+- Rationale: `guides/2026-12-13_contra-and-judge.wip.guide.md`
