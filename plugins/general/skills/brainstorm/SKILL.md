@@ -22,7 +22,7 @@ Run in parallel, each with the frame:
 
 Then run with the frame and their findings:
 
-- **contra**: risks for each direction (known bugs, deprecations, lock-in, blind spots). Per risk: source, how common, workaround if any. No verdicts.
+- **critic**: risks for each direction (known bugs, deprecations, lock-in, blind spots). Per risk: source, how common, workaround if any. No verdicts.
 
 Each returns: findings with source links and dates, sources it couldn't access and why, what it didn't cover.
 
