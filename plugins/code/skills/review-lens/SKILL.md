@@ -13,7 +13,7 @@ Run one or more review lenses in parallel on a code scope, then merge and normal
 Require at least one lens and an explicit scope (no defaults). If either is missing or unclear, stop and ask.
 
 - **Lenses**: bundled `references/REVIEW_*.md`, the repo's `REVIEW.md`, or other installed review skills.
-- **Scope**: path/module or diff. For a git diff, run [scripts/collect-diff.sh](scripts/collect-diff.sh) (`--scope <spec>`) in accordance with `AGENTS.md`.
+- **Scope**: path/module or diff. For a git diff (in accordance with `AGENTS.md`), collect it once in a single shell call: write `git diff --no-ext-diff --no-color --no-textconv --default-prefix <scope> > <tmp>.patch`, capture `git diff --stat <scope>` (plus `git ls-files --others --exclude-standard` when reviewing the working tree), and pass the stat, patch path, and any untracked paths to workers.
 
 ## 2. Run lenses in parallel
 
@@ -26,7 +26,8 @@ Require at least one lens and an explicit scope (no defaults). If either is miss
 - Do not run git or edit repo files.
 - Read surrounding code and `AGENTS.md` for context. Confirm `file:line` from actual files, not `@@` hunk offsets.
 - In diff mode, focus on issues introduced or worsened by the diff (including deletions); tag untouched issues made relevant by the diff as `pre-existing`.
-- Per finding: severity (`blocker` / `major` / `minor`), confidence (`high` / `medium` / `low`), `file:line`, lens/category, problem + evidence quote, and suggested fix. Note what wasn't checked. Returning "no findings" is expected on clean code — don't pad.
+- Flag signals worth checking — you lack full context and aren't making the final call. Separate what you observe from any suggestion, and treat suggestions as tentative (e.g. a proposed fix, or escalating); leave blank if there's no obvious fix or multiple directions.
+- Per finding: severity (`blocker` / `major` / `minor`), confidence (`high` / `medium` / `low`), `file:line`, lens/category, observation + evidence quote, and optional tentative suggestion. Note what wasn't checked. Returning "no findings" is expected on clean code — don't pad.
 
 ## 3. Report
 

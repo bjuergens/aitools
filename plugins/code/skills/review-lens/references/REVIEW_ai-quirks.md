@@ -1,6 +1,6 @@
 # Lens: AI quirks
 
-Common AI-coding failure modes: silent error suppression, defensive self-healing, bypassed helpers, and off-pattern shortcuts.
+Red flags for common AI-coding failure modes: silent error suppression, defensive self-healing, bypassed helpers, off-pattern shortcuts, hollow tests, and unbacked specs or rationalizations.
 
 ## Fail-fast & strictness
 
@@ -15,3 +15,10 @@ Common AI-coding failure modes: silent error suppression, defensive self-healing
 - **Magic constants**: unnamed literals encoding non-obvious domain or protocol assumptions.
 - **Unjustified dependency**: adding a third-party package where stdlib or an existing repo dependency suffices.
 - **Clever or off-pattern shortcut**: non-obvious workaround or pragmatic hack that deviates from established repo conventions or silently skirts a real constraint.
+
+## Tests, comments & unbacked specs
+
+- **Trivial tests & filler comments**: tautological tests (mirroring implementation, asserting stubbed mocks/constants, or passing even if behavior breaks) and ceremonial/narrator comments that add noise instead of signal.
+- **Bug-encoding tests**: tests that pin questionable, broken, or fallback output as expected behavior.
+- **Unbacked requirement claims**: tests or comments asserting specific policies, edge cases, or constraints with no visible backing in types, callers, or surrounding code — red flags for invented requirements.
+- **Rationalizing comments**: comments explaining away weirdness, hacks, or workarounds instead of citing a concrete external constraint or issue.
