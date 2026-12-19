@@ -14,7 +14,7 @@
     {
       "name": "code",
       "source": "./plugins/code",
-      "description": "Coding-agent skills for implementing, orchestrating, auditing, and onboarding projects."
+      "description": "Coding-agent skills for reviewing, orchestrating, auditing, and onboarding projects."
     }
   ]
 }

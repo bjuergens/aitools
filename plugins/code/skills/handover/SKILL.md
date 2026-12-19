@@ -9,7 +9,7 @@ Workers see nothing of this session. All they get is the handover folder, the wo
 
 ## Folder
 
-- Create one per task, where every worker can reach it. For the location, follow AGENTS.md / CLAUDE.md, then project memory; by default use `mktemp -d -t aitools.<descr>.XXXXXX`, where `<descr>` names the task (e.g. `review`, `issue-42`).
+- Create one per task, where every worker can reach it. For the location, follow AGENTS.md / CLAUDE.md, then project memory; by default use `mktemp -d "${TMPDIR:-/tmp}/aitools.<descr>.XXXXXX"`, where `<descr>` names the task (e.g. `review`, `issue-42`).
 - The files only last for this task. Move anything worth keeping somewhere durable.
 - Tell the user the path.
 - Reuse the folder for every worker on the same task, so later workers can read earlier results.
