@@ -16,11 +16,11 @@ For each topic, draft the goal, constraints and assumptions neutrally (no prefer
 
 ## 2. Research
 
-For each brainstorm, run in parallel with its frame:
+For each brainstorm, run all of these in parallel with its frame (none are optional):
 
 - **prior art**: what others do for this goal (forums, communities, projects, issues, etc).
 - **specs**: the official docs and interfaces that matter.
-- **local** *(optional, read-only)*: if relevant local context exists here, what we already have, tried, or decided (repo code/patterns, local files, memory, connected tools).
+- **local** *(read-only)*: what we already have, tried, or decided (repo code/patterns, local files, memory, connected tools); reports "nothing relevant" if there is none.
 
 Then run with that brainstorm's frame and its verbatim findings:
 

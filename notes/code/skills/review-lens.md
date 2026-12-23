@@ -1,2 +1,3 @@
 - Lightweight `judge` pattern: lens workers produce/advocate findings, `critic` challenges them, and the main session acts as Judge (keep aligned with `plugins/general/skills/judge/SKILL.md`).
 - Main-session judging is intentional: it didn't author the review findings, and if it authored the code under review, trading some anchoring risk for fuller context is acceptable (users wanting a clean-slate review run in a fresh session).
+- Subagents exist to keep the main session's context clean, so none are optional. Lenses partly contradict each other; reconciling them is the `critic`'s job, so the main session only judges the clustered, verified result.
