@@ -35,3 +35,4 @@
     * mehr?
 * review-lens / REVIEW.md: dealing with signal-to-noise (estimating signal-to-noise of findings and known high-noise traps, and using it when prioritizing)
 
+* merge review-agent-instructions lenses into review-lens (shared lens format, critic, report)

@@ -1,51 +1,55 @@
 ---
 name: review-agent-instructions
-description: 'Use when invoked directly, or when the user wants agent instructions audited (instruction files, rules, skills, memory, REVIEW.md, settings/hooks). Runs parallel subagents to find load traps, contradictions, soft tensions, stale or mixed is/should content, memory/handoff issues, and bloat. Reports only; changes nothing.'
-argument-hint: <path or surface to focus on, optional>
+description: 'Use when invoked directly, or to set up or audit agent instructions (instruction files, rules, skills, memory, REVIEW.md, hooks). Checks them against a target through lenses; reports only, writes after an approved draft.'
+argument-hint: <lens[, lens...], optional> <path or surface, optional>
 ---
 
 # review-agent-instructions
 
-Audit the instructions agents get in this project. Workers (subagents) do the checks. Report findings; don't edit any file.
+Bring the instructions agents get in this project closer to the **Target** below. Lenses (subagents) compare the project against it; you report, then offer to fix. Don't edit any file before the user approves a draft.
 
-Less is better: agents follow short files better; every extra rule costs context and adds confusion. Prefer removing or moving content over adding it. If the user passes a focus path or surface, still inventory everything (for cross-surface tensions) and scope the other checks to the target.
+Less is better: agents follow short files better; every extra rule costs context and adds confusion. Prefer removing or moving content over adding it.
 
-## 1. Inventory
+## Target
 
-Detect which harnesses this repo uses and adapt. List every applicable surface with path, lines, and which harness loads it — check what exists, don't assume: instruction files (e.g. `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, nested/scoped rules, `@`-imports, global files), skills/commands/subagents (project + global), `REVIEW.md` / review config, project memory, behaviour-affecting settings/hooks, tooling/CI configs (linters, formatters, type checkers, hooks), and observed harness behaviour in this session (don't reconstruct the system prompt).
+- **One canonical root file** (usually `AGENTS.md`; keep `CLAUDE.md` if only Claude Code is used). Shims only where a harness requires one; no symlinks. Well under 100 lines; total startup load lean.
+- **Root file holds** only what the agent can't find out from the code: 1–2 sentences of purpose, rough stack/deployment, design principles, dos/don'ts (with a short *why* when not obvious), tooling and test/validation commands, commit rules, AI marker rule, real blind spots, and a 1-line signpost to a review-only file.
+- **Root file leaves out**: review hints (they distort implementers — "only add abstractions where sensible" → almost none; "look for abstractions" → everywhere), anything a linter/formatter/hook/type checker enforces, situation-specific details the agent works out itself, subsystem details (→ nested file), copies of docs (→ link).
+- **Review-only file** (e.g. `REVIEW.md`, optional): what failure looks like, things to flag, accepted trade-offs, priorities (with *why*), skips/noise caps, how to treat AI-marked text. No linter/CI checks or implementer rules.
+- Every rule is concrete, current, and clearly *how it is* or *how new code should be*; no contradictions or soft pulls between surfaces.
 
-- **Outside the repo** (memory, global files/settings): ask before reading; never quote private notes, env vars or secrets.
-- **Load & shadowing traps** (check here, no subagent): shadowed files or precedence traps for the detected harnesses (verify current harness loading rules instead of assuming), broken imports, invalid frontmatter/globs, and total startup lines (root + imports + always-on rules).
-- If the harness has a built-in instruction audit or linter, use it as input without depending on it.
+`references/AGENTS.example.md` and `references/REVIEW.example.md` show the target in practice.
 
-## 2. Checks
+## 1. Input
 
-Run read-only workers in parallel, each given the inventory, load traps, tooling configs, and Criteria. For cross-surface checks, both sides must apply to the same harness and scope; quote both with `file:line`. Flag hard contradictions between root instructions and `REVIEW.md` (both load during review), not intentional implementer/reviewer asymmetry.
+- **Lenses**: any of the bundled `references/LENS_*.md` (`load`, `bloat`, `tension`, `stale`, `is-vs-should`, `memory`, `gaps`); default all.
+- **Focus** (optional): a path or surface. Still inventory everything (for cross-surface tensions), and scope the lenses to the focus.
 
-- **surface** (one per large surface, or one for small ones): checks Criteria and tooling configs; flags bloat (root or startup load over ~200 lines), vague rules, non-obvious rules lacking a reason, and duplicates.
-- **tension**: hard contradictions across surfaces and observed harness behaviour (two rules that can't both be followed in the same situation — not style or specificity).
-- **soft-tension**: cross-scope pulls (global, repo, nested, skills, memory, harness defaults) pushing an agent in opposite directions without strictly contradicting (e.g. "minimal diffs" vs "refactor messy code you touch"); must name a concrete coding scenario.
-- **stale**: verify commands, paths, stack, deployment, and tests against the repo. Prefer reading configs over running commands; never change state or run untrusted scripts.
-- **is-vs-should**: instructions and linked docs blurring *how it is* with *how new code should be written*. Two steps: (1) extract descriptive vs prescriptive claims before reading code and flag mixed passages; (2) verify against the repo for unstated legacy, aspirational fiction, or unmarked coexistence of old and new patterns.
-- **memory-handoff**: checks memory, skills, subagent prompts, handovers, and instructions for one-off corrections/guesses promoted to permanent rules, subagent "telephone game" (summaries instead of raw paths/diffs), implicit human context (dangling references, undefined terms), and anchoring-prone workflows (bundling investigation and fixing without a checkpoint; inspect session logs only if the user agrees).
+## 2. Inventory
 
-Workers flag signals worth checking — they lack full context and aren't making the final call. Separate observation from any suggestion, and treat suggestions as tentative (e.g. `remove`/`move`/`rewrite`/`signpost`/`add`, or escalating); leave blank if there's no obvious change or multiple directions. Each returns: severity (`blocker` = breaks execution or silently drops critical rules; `major` = causes wrong behaviour in a routine task; `minor` = wording drift, non-breaking inconsistency, or edge case), confidence (`high`/`medium`/`low`), `file:line`, observation + evidence quote, and optional tentative suggestion, plus what wasn't checked. Returning "no findings" is expected on clean files — don't pad.
+Gather only what the selected lenses and focus need — decide ad hoc. Use one read-only worker (prefer reading configs over running commands; never change state or run untrusted scripts). Typical items: agent surfaces with path, lines, and loading harness (detect, don't assume); project purpose, stack, commands, deployment, confusion hotspots; linters, formatters, hooks.
 
-## 3. Critic
+Ask before reading anything outside the repo (global files, memory); never quote private notes, env vars or secrets. Summarize in a few lines.
 
-Run one fresh read-only `critic` worker with the inventory, load traps, and verbatim check findings (no orchestrator summary or opinion). Its job is evidence-gathering, not winning a debate: check each finding (including load traps) against surrounding file context, configs, and harness rules for concrete counter-evidence — e.g. already handled, a capable agent wouldn't fail in a normal task, an unverified/stale harness claim, or a suggested change adding more bloat than value. Cite exact `file:line` and quotes, don't speculate on unstated intent, note what wasn't checked, and state whether the counter-evidence weakens or refutes the finding (no final verdict).
+## 3. Lenses
 
-## 4. Report
+Read each selected lens file yourself and pass its text to one fresh read-only worker, with the inventory and the **Target**.
 
-Deduplicate and merge findings, verify contested claims against the raw files (and verify any harness-behaviour claim `critic` flags as unverified, or drop it), and discount unsupported rhetoric from either side. Spot-check cited locations — especially blockers, majors, and contested calls — normalize severities, and downgrade add-only findings except 1-line signposts (resolving `is-vs-should`, shadowing traps, or pointing to a review-only file like `REVIEW.md`). For any finding downgraded or dropped based on `critic`, list both the original severity and the adjusted severity (or `dropped`) along with the reasoning. Output: **Inventory** (surface, path, lines, loaded by, load traps), **Findings** (most severe first, with `dropped` grouped separately), and **Not checked**.
+Worker rules:
+- Don't edit files or run git. Verify against actual files; quote `file:line`. For cross-surface findings, quote both sides and make sure both apply to the same harness and scope.
+- Flag signals worth checking — you lack full context and aren't making the final call. Separate observation from a tentative suggestion (`remove`/`move`/`rewrite`/`signpost`/`add`); leave it blank if unclear.
+- Per finding: severity (`blocker` = breaks execution or silently drops critical rules; `major` = wrong behaviour in a routine task; `minor` = drift or edge case), confidence, `file:line`, observation + quote, optional suggestion. Note what wasn't checked. "No findings" is fine — don't pad.
 
-## Criteria
+## 4. Critic
 
-- **Should be in a root file:** 1–2 sentences on project purpose, rough stack/deployment, design principles, dos/don'ts, tooling and test/validation commands, commit rules (if allowed), optional real blind spots (e.g. no deploy logs, context-polluting files, AI comment prefix, logging), and — if a review-only file like `REVIEW.md` exists — a 1-line signpost to read it only when reviewing, not when implementing.
-- **Should NOT be in a root file (remove or move):**
-  - **Review hints** (distort implementers — e.g. "only add abstractions where sensible" → almost none; "look for abstractions" → everywhere) → move to a review-only file (e.g. `REVIEW.md`) with a 1-line "read when reviewing only, not when implementing" signpost in the root file.
-  - Anything enforced by a linter, formatter, hook or type checker.
-  - Situation-specific details the agent can work out itself.
-  - Subsystem-only details → nested file in that folder.
-  - Copies of existing docs → link them.
-- **Review-only file (e.g. `REVIEW.md`, optional — never flag missing items):** what failure looks like, things to flag, accepted trade-offs, priorities (with *why*), and skips/noise caps. Leave out linter/CI checks, implementer rules/workflows, vague bloat, stale paths, and formatting templates.
+Run one fresh read-only `critic` worker with the inventory and verbatim findings (no summary or opinion of yours). It looks for concrete counter-evidence — already handled, a capable agent wouldn't fail, unverified harness claim, fix adds more bloat than value — cites `file:line`, and says whether each finding is weakened or refuted (no verdict).
+
+## 5. Report
+
+Merge and deduplicate, verify contested claims against raw files, spot-check blockers and majors, and downgrade add-only findings except 1-line signposts. For findings downgraded or dropped because of `critic`, give old and new severity and why. Output **Inventory**, **Findings** (most severe first; `dropped` separately), and **Not checked**.
+
+## 6. Draft (on request, or when there's no instruction file yet)
+
+- Ask only what the inventory couldn't answer (max ~5 questions per round): purpose, deployment and log access, design principles and dos/don'ts (ask *why*), how to validate a change, commit rules, AI markers (suggest the convention from the examples, or keep an existing one), blind spots.
+- Draft from the example files, dropping what doesn't apply; fix the reported findings. Offer, don't push: `REVIEW.md`, hooks/permissions/ignore files for hard don'ts, nested files for subsystems, a project skill for a recurring workflow.
+- Show the draft and wait for the go before writing. Then list files changed, remaining hotspots, and remind the user to check the files load in a fresh session.
