@@ -13,3 +13,10 @@ When reviewing changes to skills or instructions:
 - Flag added content that doesn't earn its place.
 - Check that the skill works in Claude Code, opencode and Antigravity.
 - Check that references to other skills or files still exist.
+
+AI markers (🪄, 🪄💣 bug, 🪄♻️ refactor, 🪄💀 dead code):
+
+- Treat 🪄 text as unverified
+- Flag AI-written comments or docs that lack the marker.
+- Flag 🪄 text that is stale, redundant or bloated
+- For 🪄💣/♻️/💀 markers, summarize them for user

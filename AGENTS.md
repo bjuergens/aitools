@@ -32,6 +32,10 @@ There are no tests or linters. After a change, re-read the skill and check that 
 
 - A question is not a call to action: research and answer instead of editing until I ask.
 
+## AI markers
+
+Start every comment and doc text you write with 🪄 (e.g. `<!-- 🪄 ... -->`, `# 🪄 ...`). Use 🪄💣 for a suspected bug, 🪄♻️ for a suggested refactoring, 🪄💀 for suspected dead code. Skill files themselves (`SKILL.md`) are exempt.
+
 ## Git
 
 Don't use git (no commits, pushes, history, or diffs) unless I ask — leave edits uncommitted in the checkout for review, and commit only when I say so. If a task needs git, ask me to confirm first.
