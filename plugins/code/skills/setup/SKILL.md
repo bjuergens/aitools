@@ -31,7 +31,7 @@ Ask only what the scan couldn't answer (max ~5 questions per round; skip what's 
 - 1–2 sentences on what the project does; deployment (where, how, can the agent see logs?)
 - design principles, dos and don'ts (ask *why* for non-obvious rules; unpack vague rules or internal terms), and how to test / validate a change
 - may the agent commit? when, and the message format
-- AI markers: suggest prefixing AI-written comments and docs with 🪄, plus 🪄💣 for suspected bugs, 🪄♻️ for suggested refactorings, 🪄💀 for suspected dead code (keep an existing project convention instead)
+- AI markers: suggest marking AI-written comments and docs with 🪄 (🪄💣 bug, 🪄♻️ refactor, 🪄💀 dead code), or keep an existing convention
 - optional: canonical pattern for any active migration or legacy area, logging, expected blind spots (e.g. no deploy logs, context-polluting files, stale docs, excluded lint/test folders)
 
 ## 4. Draft
@@ -43,7 +43,6 @@ Keep the root file short (aim for well under 100 lines, and keep total startup l
 - any imports or scoped rule globs resolve cleanly
 
 Leave out:
-- how reviewers treat AI-marked text (implementers get only the marker rule; told their text is distrusted, they push their ideas into other channels like extra checks or naming)
 - review hints (distort implementers → put in a review-only file like `REVIEW.md`, with only a 1-line signpost in the root file to read it when reviewing and not when implementing)
 - anything a linter, formatter, hook, or type checker enforces
 - situation-specific details the agent can work out itself
@@ -54,7 +53,7 @@ Show the draft and wait for the user's go before writing; apply requested edits.
 ## 5. Optional extras
 
 Offer, don't push:
-- **Review instructions** (e.g. `REVIEW.md`): review-only guidance if they do agent reviews (plus a 1-line signpost in the root file to read it only when reviewing). When focused or accepted, start minimal from real pain points: what failure looks like, things to flag, accepted trade-offs, priorities (with *why*), and skips/noise caps — plus, if AI markers were adopted, a policy for AI-marked text: treat it as unverified, flag stale or bloated 🪄 text and AI-written text missing the marker, and summarize 🪄💣/♻️/💀 markers for the user — leaving out linter/CI checks and implementer rules.
+- **Review instructions** (e.g. `REVIEW.md`): review-only guidance if they do agent reviews (plus a 1-line signpost in the root file to read it only when reviewing). When focused or accepted, start minimal from real pain points: what failure looks like, things to flag, accepted trade-offs, priorities (with *why*), and skips/noise caps — plus, if AI markers were adopted, how to treat 🪄 text — leaving out linter/CI checks and implementer rules.
 - **Deterministic guardrails**: hooks, permission rules, or ignore files for hard "don'ts" or context-polluting/generated dirs instead of prose.
 - **Nested instruction files** for subsystems, or a concise **project skill** for a recurring workflow (deploy, release, migration — keep inputs and checkpoints explicit).
 - **aitools skills**: `DO_NOT_TRACK=1 npx skills add bjuergens/aitools`.

@@ -17,6 +17,6 @@ When reviewing changes to skills or instructions:
 AI markers (🪄, 🪄💣 bug, 🪄♻️ refactor, 🪄💀 dead code):
 
 - Treat 🪄 text as unverified
-- Flag AI-written comments or docs that lack the marker.
+- Flag AI-written comments or docs that lack the marker
 - Flag 🪄 text that is stale, redundant or bloated
 - For 🪄💣/♻️/💀 markers, summarize them for user
