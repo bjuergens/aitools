@@ -20,7 +20,7 @@ Detect which harnesses this repo uses and adapt. List every applicable surface w
 
 ## 2. Checks
 
-Run read-only workers in parallel, each given the inventory, load traps, tooling configs, and Criteria. For cross-surface checks, both sides must apply to the same harness and scope; quote both with `file:line`.
+Run read-only workers in parallel, each given the inventory, load traps, tooling configs, and Criteria. For cross-surface checks, both sides must apply to the same harness and scope; quote both with `file:line`. Flag hard contradictions between root instructions and `REVIEW.md` (both load during review), not intentional implementer/reviewer asymmetry.
 
 - **surface** (one per large surface, or one for small ones): checks Criteria and tooling configs; flags bloat (root or startup load over ~200 lines), vague rules, non-obvious rules lacking a reason, and duplicates.
 - **tension**: hard contradictions across surfaces and observed harness behaviour (two rules that can't both be followed in the same situation — not style or specificity).
@@ -48,3 +48,4 @@ Deduplicate and merge findings, verify contested claims against the raw files (a
   - Situation-specific details the agent can work out itself.
   - Subsystem-only details → nested file in that folder.
   - Copies of existing docs → link them.
+- **Review-only file (e.g. `REVIEW.md`, optional — never flag missing items):** what failure looks like, things to flag, accepted trade-offs, priorities (with *why*), and skips/noise caps. Leave out linter/CI checks, implementer rules/workflows, vague bloat, stale paths, and formatting templates.

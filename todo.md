@@ -33,9 +33,5 @@
     * Details, die nur in spezifischen situationen relevant sind, und wo das llm selbst drauf kommen kann
     * Details, die nur für einzelne untermodule relevant sind --> ordner von untermodul auslagern
     * mehr?
-   
+* review-lens / REVIEW.md: dealing with signal-to-noise (estimating signal-to-noise of findings and known high-noise traps, and using it when prioritizing)
 
-
-
-
- 

@@ -6,21 +6,23 @@ argument-hint: <topic or goal>
 
 # brainstorm
 
-Research a topic with subagents, then list the options. Don't implement anything or write project files.
+Research one or more topics with subagents, then list the options. Don't implement anything or write project files.
 
 ## 1. Frame
 
-Draft the goal, constraints and assumptions neutrally (no preferred direction) in a few lines. If one unknown would change the answer a lot, ask the user (max 2 questions).
+For multiple distinct topics, run separate brainstorms in parallel — each with its own frame, workers, and report section.
+
+For each topic, draft the goal, constraints and assumptions neutrally (no preferred direction) in a few lines. If an unknown would change an answer a lot, ask the user (max 2 questions total).
 
 ## 2. Research
 
-Run in parallel, each with the frame:
+For each brainstorm, run in parallel with its frame:
 
 - **prior art**: what others do for this goal (forums, communities, projects, issues, etc).
 - **specs**: the official docs and interfaces that matter.
 - **local** *(optional, read-only)*: if relevant local context exists here, what we already have, tried, or decided (repo code/patterns, local files, memory, connected tools).
 
-Then run with the frame and their verbatim findings:
+Then run with that brainstorm's frame and its verbatim findings:
 
 - **critic**: evidence-gathering, not winning a debate — risks for each direction (known bugs, deprecations, lock-in, blind spots). Per risk: source, how common, workaround if any.
 
@@ -29,6 +31,8 @@ Each returns: findings with source links/paths and dates, sources it couldn't ac
 Judge yourself: dismiss only for a sourced dealbreaker that applies here; otherwise lower the rating and name the risk.
 
 ## 3. Report
+
+For multiple brainstorms, give each its own titled section (plus a brief cross-topic note if choices interact).
 
 ```
 ## Goal & assumptions

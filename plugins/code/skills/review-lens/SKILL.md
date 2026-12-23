@@ -6,7 +6,7 @@ argument-hint: <lens[, lens...]> <scope>
 
 # review-lens
 
-Run one or more review lenses in parallel on a code scope, challenge the findings with a critic pass, then report. Report only; don't edit repo files.
+Run one or more review lenses in parallel on a code scope, verify findings with a factual critic pass, then judge and prioritize in the main session. Report only; don't edit repo files.
 
 ## 1. Input
 
@@ -18,7 +18,7 @@ Require at least one lens and an explicit scope (no defaults). If either is miss
 ## 2. Run lenses in parallel
 
 - **Bundled (`references/REVIEW_*.md`)**: read each selected file yourself and pass its text — one fresh read-only worker per `##` direction — along with the scope and diff if there is one, and **Shared rules**.
-- **Repo `REVIEW.md`**: one fresh read-only worker with `REVIEW.md`, **Shared rules**, and the scope and diff if there is one.
+- **Repo `REVIEW.md`**: one fresh read-only worker with `REVIEW.md`, **Shared rules**, and the scope and diff if there is one — hunt for flagging/skip signals only; leave trade-offs and priority to the Judge.
 - **Other review skills**: one fresh subagent per skill on the same scope, using that skill's own scaffolding.
 
 ### Shared rules
@@ -26,13 +26,15 @@ Require at least one lens and an explicit scope (no defaults). If either is miss
 - Do not run git or edit repo files.
 - Read surrounding code and `AGENTS.md` for context. Confirm `file:line` from actual files, not `@@` hunk offsets.
 - In diff mode, focus on issues introduced or worsened by the diff (including deletions); tag untouched issues made relevant by the diff as `pre-existing`.
-- Flag signals worth checking — you lack full context and aren't making the final call. Separate what you observe from any suggestion, and treat suggestions as tentative (e.g. a proposed fix, or escalating); leave blank if there's no obvious fix or multiple directions.
-- Per finding: severity (`blocker` / `major` / `minor`), confidence (`high` / `medium` / `low`), `file:line`, lens/category, observation + evidence quote, and optional tentative suggestion. Note what wasn't checked. Returning "no findings" is expected on clean code — don't pad.
+- Flag signals worth checking — you lack full context and aren't making priority or merge calls. Separate observation from any tentative suggestion; leave blank if there's no obvious fix or multiple directions.
+- Per finding: `file:line`, lens/category, observation + evidence quote, concrete impact/consequence (no severity or confidence labels), and optional tentative suggestion. Note what wasn't checked. Returning "no findings" is expected on clean code — don't pad.
 
 ## 3. Critic
 
-Run one fresh read-only `critic` worker (same no-git / no-edit rules) with the verbatim worker findings, the scope, and the diff path if there is one (no orchestrator summary or opinion). Its job is evidence-gathering, not winning a debate: check each finding against surrounding code, docs, and configs for concrete counter-evidence (e.g. already handled or clarified, cited evidence doesn't hold, or low real impact), and check whether its severity fits the actual impact — proposing a corrected severity if overstated or understated. Cite exact `file:line` and quotes, don't speculate on unstated intent, note what wasn't checked, and state whether the evidence weakens, refutes, or re-rates the finding (no final verdict).
+Run one fresh read-only `critic` worker (same no-git / no-edit rules, without `REVIEW.md`) with the verbatim worker findings, scope, and diff path (no orchestrator summary or opinion). Its job is factual verification, not setting priority: cluster overlapping findings by ID (keeping original quotes), check each against surrounding code/docs/configs for counter-evidence, and describe verified blast radius/impact plus whether evidence weakens or refutes it. Cite `file:line` and quotes, don't speculate on unstated intent, note what wasn't checked, and give no priority or verdict.
 
-## 4. Report
+## 4. Judge & Report
 
-Deduplicate and merge findings across lenses, verify contested claims against the raw files, and discount unsupported rhetoric from either side. Don't rubberstamp worker severities: spot-check cited locations — especially blockers, majors, and contested calls — and normalize severities across the merged list. For any finding re-rated or dropped based on `critic`, list both the original severity and the adjusted severity (or `dropped`) along with the reasoning. Output **Findings** grouped by category (`Correctness`, `Error handling`, `Hardening`, `Consistency`, `Legacy`, `Complexity`, `Obscurity`, `Naming`, `Unbacked specs`, `Other` — omit empty groups, order most severe first within each), with `pre-existing` and `dropped` grouped separately, and **Not checked**.
+Judge in the main session. If the repo has a `REVIEW.md`, read it in full and apply its trade-offs, priorities, and skips across all lenses (note if applied).
+
+Merge findings (using Critic's clusters), verify contested claims against raw files, discount rhetoric, and treat external-skill severities as uncalibrated. Spot-check high-impact and contested calls, assign final severity (`blocker` / `major` / `minor`), and state the reason (and `REVIEW.md` clause, if policy-driven) for any downgraded or dropped finding. Output **Findings** grouped by category (`Correctness`, `Error handling`, `Hardening`, `Consistency`, `Legacy`, `Complexity`, `Obscurity`, `Naming`, `Unbacked specs`, `Other` — omit empty groups, most severe first), with `pre-existing` and `dropped` grouped separately, and **Not checked**.

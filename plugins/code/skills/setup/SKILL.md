@@ -52,11 +52,11 @@ Show the draft and wait for the user's go before writing; apply requested edits.
 ## 5. Optional extras
 
 Offer, don't push:
-- **Review instructions** (e.g. `REVIEW.md`): review-only guidance (what reviewers should check, accepted trade-offs), if they do agent reviews — plus a 1-line signpost in the root instruction file (e.g. `AGENTS.md`) to read it only when reviewing, not when implementing.
+- **Review instructions** (e.g. `REVIEW.md`): review-only guidance if they do agent reviews (plus a 1-line signpost in the root file to read it only when reviewing). When focused or accepted, start minimal from real pain points: what failure looks like, things to flag, accepted trade-offs, priorities (with *why*), and skips/noise caps — leaving out linter/CI checks and implementer rules.
 - **Deterministic guardrails**: hooks, permission rules, or ignore files for hard "don'ts" or context-polluting/generated dirs instead of prose.
 - **Nested instruction files** for subsystems, or a concise **project skill** for a recurring workflow (deploy, release, migration — keep inputs and checkpoints explicit).
 - **aitools skills**: `DO_NOT_TRACK=1 npx skills add bjuergens/aitools`.
 
 ## 6. Report
 
-List files written/changed, any remaining repo-level confusion hotspots worth cleaning up later (e.g. stale docs, active migrations), and remind the user to verify the new file actually loads in a fresh session.
+List files written/changed, any remaining repo-level confusion hotspots worth cleaning up later (e.g. stale docs, active migrations), and remind the user to verify the new file actually loads in a fresh session (and in a review, if added).
