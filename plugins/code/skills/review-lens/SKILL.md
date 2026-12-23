@@ -31,7 +31,7 @@ Require at least one lens and an explicit scope (no defaults). If either is miss
 
 ## 3. Critic
 
-Run one fresh read-only `critic` worker (same no-git / no-edit rules, without `REVIEW.md`) with the verbatim worker findings, scope, and diff path (no orchestrator summary or opinion). Its job is factual verification, not setting priority: cluster overlapping findings by ID (keeping original quotes), check each against surrounding code/docs/configs for counter-evidence, and describe verified blast radius/impact plus whether evidence weakens or refutes it. Cite `file:line` and quotes, don't speculate on unstated intent, note what wasn't checked, and give no priority or verdict.
+Always run one fresh read-only `critic` worker, even for a single lens or few findings, (same no-git / no-edit rules, without `REVIEW.md`) with the verbatim worker findings, scope, and diff path (no orchestrator summary or opinion). Its job is factual verification, not setting priority: cluster overlapping findings by ID (keeping original quotes), check each against surrounding code/docs/configs for counter-evidence, and describe verified blast radius/impact plus whether evidence weakens or refutes it. Cite `file:line` and quotes, don't speculate on unstated intent, note what wasn't checked, and give no priority or verdict.
 
 ## 4. Judge & Report
 
