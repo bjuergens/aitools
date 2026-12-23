@@ -14,7 +14,7 @@ This repo collects my AI tools: skills and guides for Claude Desktop, Claude Cod
 
 - Write in English. Keep it short and plain: agents follow short files better.
 - Prefer descriptive output when reporting up (observations, evidence, signals) and prescriptive instructions when directing subagents — keep upward suggestions optional unless explicitly asked for.
-- Skills must work in every harness. Don't depend on tools or features that only one of them has; optional harness-specific extras (e.g. `argument-hint`) are fine as long as the skill still works well without them.
+- Skills should work in every harness. Don't depend on tools or features that only one of them has; optional harness-specific extras (e.g. `argument-hint`) are fine as long as the skill still works well without them.
 - We don't aim to support legacy harnesses; target compatibility with current harness versions.
 - Helper scripts target modern Linux (e.g. Ubuntu 26.04 LTS, CachyOS, AlmaLinux 10); macOS/Windows support isn't a goal.
 
@@ -22,7 +22,6 @@ This repo collects my AI tools: skills and guides for Claude Desktop, Claude Cod
 
 - Read the matching file under `notes/` (if it exists) before editing or reviewing a skill.
 - Keep notes lean (rationale for non-obvious phrasing, cross-skill consistency). Reference whole skills, not specific lines or sections.
-- Run new or changed notes by me before writing them to `notes/`.
 - Review notes like code comments: flag stale, redundant, or bloated notes.
 
 ## Validation
