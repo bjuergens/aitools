@@ -15,6 +15,11 @@
       "name": "code",
       "source": "./plugins/code",
       "description": "Coding-agent skills for reviewing, orchestrating, auditing, and onboarding projects."
+    },
+    {
+      "name": "antrop-review-media",
+      "source": "./plugins/extras/antrop-review-media",
+      "description": "Claude only: review pages where the user rates media Claude made or found (images, audio, video)."
     }
   ]
 }

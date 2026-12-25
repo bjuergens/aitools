@@ -1,9 +1,12 @@
 # aitools
 
-Harness-agnostic skills for AI chat and coding agents:
+Skills for AI chat and coding agents:
 
-- **`general`** (`plugins/general`): general-purpose skills (`brainstorm`, `judge`)
-- **`code`** (`plugins/code`): coding-agent skills (`orchestrate`, `handover`, `review-lens`, `review-agent-instructions`)
+- **`general`**: chat skills (`brainstorm`, `judge`)
+- **`code`**: coding-agent skills (`orchestrate`, `handover`, `review-lens`, `review-agent-instructions`)
+- **extras**: single-skill plugins, installed one at a time (`antrop-review-media`)
+
+`antrop-` skills only work in Claude (claude.ai, Claude Desktop).
 
 ## Install
 
@@ -11,7 +14,7 @@ Harness-agnostic skills for AI chat and coding agents:
 
 1. Open **Customize → Plugins → Add → Add marketplace**.
 2. Enter `bjuergens/aitools` and click **Sync**.
-3. Install **`general`** (for chat) and optionally **`code`**.
+3. Install **`general`** (for chat) and optionally **`code`** or single extras.
 
 ### Claude Code (plugin marketplace)
 

@@ -1,0 +1,10 @@
+{
+  "name": "antrop-review-media",
+  "description": "Claude only: review pages where the user rates media Claude made or found (images, audio, video).",
+  "author": {
+    "name": "bjuergens",
+    "url": "https://github.com/bjuergens"
+  },
+  "repository": "https://github.com/bjuergens/aitools",
+  "license": "AGPL-3.0-or-later"
+}

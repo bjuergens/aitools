@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --line:#ddd; --card:#f6f6f4; --on:#2b6cb0; --on-fg:#fff; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1c1c; --fg:#eee; --muted:#999; --line:#3a3a3a; --card:#262626; --on:#63a4ff; --on-fg:#111; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  #status { color:var(--muted); font-size:.9rem; margin-bottom:16px; }
+  h2 { font-size:1.05rem; margin:28px 0 8px; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:10px 0; }
+  .id { font-weight:600; margin-bottom:8px; }
+  .media { display:grid; gap:10px; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
+  figure { margin:0; }
+  figcaption { color:var(--muted); font-size:.85rem; word-break:break-all; }
+  img, video { max-width:100%; border-radius:6px; display:block; }
+  audio { width:100%; }
+  .choices { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 8px; }
+  button { font:inherit; padding:4px 12px; border-radius:16px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; }
+  button.on { background:var(--on); color:var(--on-fg); border-color:var(--on); }
+  textarea { width:100%; box-sizing:border-box; font:inherit; min-height:2.4em; padding:6px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <div id="status">Connecting…</div>
+  <div id="items"></div>
+</main>
+<script type="application/json" id="spec">__SPEC__</script>
+<script>
+const spec = JSON.parse(document.getElementById("spec").textContent);
+const status = document.getElementById("status");
+const rows = {};   // 🪄 id -> {buttons, note, verdict}
+let db = null, loaded = false;
+
+document.getElementById("title").textContent = spec.title;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+let lastQ = null;
+const list = document.getElementById("items");
+for (const item of spec.items) {
+  if (item.q !== lastQ) { list.append(el("h2", null, item.q)); lastQ = item.q; }
+  const box = el("div", "item");
+  box.append(el("div", "id", item.id));
+  const grid = el("div", "media");
+  for (const m of item.media) {
+    const fig = el("figure");
+    const kind = m.src.slice(5, m.src.indexOf("/"));
+    const media = el(kind === "image" ? "img" : kind);
+    media.src = m.src;
+    if (kind !== "image") media.controls = true;
+    fig.append(media, el("figcaption", null, m.name));
+    grid.append(fig);
+  }
+  const choices = el("div", "choices");
+  const row = { verdict: "", buttons: [], note: el("textarea") };
+  for (const c of item.choices) {
+    const b = el("button", null, c);
+    b.onclick = () => { row.verdict = row.verdict === c ? "" : c; paint(item.id); save(item.id); };
+    row.buttons.push(b);
+    choices.append(b);
+  }
+  row.note.placeholder = "Comment (optional)";
+  row.note.onchange = () => save(item.id);
+  rows[item.id] = row;
+  box.append(grid, choices, row.note);
+  list.append(box);
+}
+
+// 🪄 Playing one media pauses the others.
+document.addEventListener("play", e => {
+  for (const m of document.querySelectorAll("audio, video")) if (m !== e.target) m.pause();
+}, true);
+
+function paint(id) {
+  const r = rows[id];
+  for (const b of r.buttons) b.classList.toggle("on", b.textContent === r.verdict);
+}
+
+function count() {
+  if (!db) return;
+  const n = Object.values(rows).filter(r => r.verdict || r.note.value.trim()).length;
+  status.textContent = `${n} / ${spec.items.length} answered · saved automatically`;
+}
+
+async function save(id) {
+  count();
+  if (!db) return;
+  const r = rows[id];
+  try {
+    await db.doc(`verdicts/${spec.key}~${id}`).set({ verdict: r.verdict, note: r.note.value });
+  } catch (e) {
+    status.textContent = "Saving failed: " + e.message;
+  }
+}
+
+(async () => {
+  db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+  if (!db) { status.textContent = "Saving is not available here. Please answer in the chat."; return; }
+  const slow = setTimeout(() => { if (!loaded) status.textContent = "Loading saved answers is slow…"; }, 10000);
+  const prefix = spec.key + "~";
+  db.collection("verdicts").onSnapshot(snap => {
+    loaded = true; clearTimeout(slow);
+    for (const d of snap.docs) {
+      if (!d.id.startsWith(prefix)) continue;
+      const r = rows[d.id.slice(prefix.length)];
+      if (!r) continue;
+      const v = d.data();
+      r.verdict = v.verdict || "";
+      if (document.activeElement !== r.note) r.note.value = v.note || "";
+      paint(d.id.slice(prefix.length));
+    }
+    count();
+  }, e => { loaded = true; clearTimeout(slow); status.textContent = "Could not load answers: " + e.message; });
+})();
+</script>
+</body>
+</html>
