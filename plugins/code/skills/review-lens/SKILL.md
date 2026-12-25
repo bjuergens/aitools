@@ -27,7 +27,7 @@ Require at least one lens and an explicit scope (no defaults). If either is miss
 - Read surrounding code and `AGENTS.md` for context. Confirm `file:line` from actual files, not `@@` hunk offsets.
 - In diff mode, focus on issues introduced or worsened by the diff (including deletions); tag untouched issues made relevant by the diff as `pre-existing`.
 - Flag signals worth checking — you lack full context and aren't making priority or merge calls. Separate observation from any tentative suggestion; leave blank if there's no obvious fix or multiple directions.
-- Per finding: `file:line`, lens/category, observation + evidence quote, concrete impact/consequence (no severity or confidence labels), and optional tentative suggestion. Note what wasn't checked. Returning "no findings" is expected on clean code — don't pad.
+- Per finding: `file:line`, lens/category, observation + evidence quote, concrete impact/consequence (no severity or confidence labels), and optional suggestion. Note what wasn't checked. Returning "no findings" is expected on clean code — don't pad.
 
 ## 3. Critic
 
