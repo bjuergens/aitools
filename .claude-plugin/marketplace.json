@@ -17,6 +17,11 @@
       "description": "Coding-agent skills for reviewing, orchestrating, auditing, and onboarding projects."
     },
     {
+      "name": "handover",
+      "source": "./plugins/extras/handover",
+      "description": "File-based handover folder, briefs, and results for delegating work to subagents or sub-sessions."
+    },
+    {
       "name": "antrop-review-media",
       "source": "./plugins/extras/antrop-review-media",
       "description": "Claude only: review pages where the user rates media Claude made or found (images, audio, video)."

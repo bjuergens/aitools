@@ -1,0 +1,10 @@
+{
+  "name": "handover",
+  "description": "File-based handover folder, briefs, and results for delegating work to subagents or sub-sessions.",
+  "author": {
+    "name": "bjuergens",
+    "url": "https://github.com/bjuergens"
+  },
+  "repository": "https://github.com/bjuergens/aitools",
+  "license": "AGPL-3.0-or-later"
+}

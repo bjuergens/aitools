@@ -3,8 +3,8 @@
 Skills for AI chat and coding agents:
 
 - **`general`**: chat skills (`brainstorm`, `judge`)
-- **`code`**: coding-agent skills (`orchestrate`, `handover`, `review-lens`, `review-agent-instructions`)
-- **extras**: single-skill plugins, installed one at a time (`antrop-review-media`)
+- **`code`**: coding-agent skills (`orchestrate`, `review-lens`, `review-agent-instructions`)
+- **extras**: single-skill plugins, installed one at a time (`handover`, `antrop-review-media`)
 
 `antrop-` skills only work in Claude (claude.ai, Claude Desktop).
 
