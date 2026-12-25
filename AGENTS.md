@@ -38,4 +38,6 @@ Start every comment and doc text you write with 🪄 (e.g. `<!-- 🪄 ... -->`, 
 
 ## Git
 
-Don't use git (no commits, pushes, history, or diffs) unless I ask — leave edits uncommitted in the checkout for review, and commit only when I say so. If a task needs git, ask me to confirm first.
+In antigravity and claude code local: Don't use git (no commits, pushes, history, or diffs) unless I ask — leave edits uncommitted in the checkout for review, and commit only when I say so. If a task needs git, ask me to confirm first.
+
+In claude code cloud: always work on claude/* branch. commit/push as harness suggests. 
